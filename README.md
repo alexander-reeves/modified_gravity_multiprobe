@@ -69,7 +69,7 @@ python scripts/run_mcmc.py --config configs/mcmc_configs/act_desi_configs/lcdm/<
 |---------|--------|---------|
 | [UPanda](https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/upanda) | cosmo-gitlab | Emulator loading, CMB/BAO likelihoods, MCMC runner |
 | [multiprobe_framework](https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/multiprobe_framework) | cosmo-gitlab | **Data only** — emulator weights, covariance, chains, configs |
-| [UFalcon](https://cosmo-gitlab.phys.ethz.ch/cosmo/UFalcon) | cosmo-gitlab | N-body map / pseudo-Cℓ generation |
+| [UFalcon](https://cosmo-gitlab.phys.ethz.ch/cosmo/UFalcon) | cosmo-gitlab | N-body -> signal maps |
 | pymaster | PyPI | NaMaster pseudo-Cℓ estimation |
 | classy / AxiCLASS | PyPI / GitHub | Boltzmann solver |
 | pyccl | PyPI | CCL for lensing kernels |
