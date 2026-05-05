@@ -1,0 +1,110 @@
+emulator_indices_wl:
+  gg_11_low: 2
+  gg_11_high: 10
+
+  gg_12_low: 14
+  gg_12_high: 22
+
+  gg_13_low: 26
+  gg_13_high: 34
+
+  gg_14_low: 38
+  gg_14_high: 46
+
+  gg_15_low: 50
+  gg_15_high: 58
+
+  gg_22_low: 62
+  gg_22_high: 70
+
+  gg_23_low: 74
+  gg_23_high: 82
+
+  gg_24_low: 86
+  gg_24_high: 94
+
+  gg_25_low: 98
+  gg_25_high: 106
+
+  gg_33_low: 110
+  gg_33_high: 118
+
+  gg_34_low: 122
+  gg_34_high: 130
+
+  gg_35_low: 134
+  gg_35_high: 142
+
+  gg_44_low: 146
+  gg_44_high: 154
+
+  gg_45_low: 158
+  gg_45_high: 166
+
+  gg_55_low: 170
+  gg_55_high: 178
+
+emulator_indices_lss:
+
+  ll_low: 0
+  ll_high: 5
+
+  cc_low: 5
+  cc_high: 12
+
+  lg_3_low: 12
+  lg_3_high: 18
+
+  lg_4_low: 18
+  lg_4_high: 24
+
+  lg_5_low: 24
+  lg_5_high: 30
+
+  cg_4_low: 30
+  cg_4_high: 36
+
+  cg_5_low: 36
+  cg_5_high: 42
+
+  lk_low: 42
+  lk_high: 48
+
+  ck_low: 48
+  ck_high: 54
+
+  kg_1_low: 54
+  kg_1_high: 61
+
+  kg_2_low: 61
+  kg_2_high: 68
+
+  kg_3_low: 68
+  kg_3_high: 75
+
+  kg_4_low: 75
+  kg_4_high: 82
+
+  kg_5_low: 82
+  kg_5_high: 89
+
+  tg_3_low: 89
+  tg_3_high: 93
+
+  tg_4_low: 93
+  tg_4_high: 97
+
+  tg_5_low: 97
+  tg_5_high: 101
+
+  lt_low: 101
+  lt_high: 106
+
+  ct_low: 106
+  ct_high: 111
+
+  kk_low: 111
+  kk_high: 118
+
+  kt_low: 118
+  kt_high: 124

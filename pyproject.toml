@@ -1,0 +1,166 @@
+# Project meta information
+
+[project]
+name = "multiprobe_desi_act_isw"
+version = "0.1.0"
+authors = [
+    {name = "Alexander Reeves", email = "areeves@phys.ethz.ch"},
+]
+description = "Minimal pipeline for DESI LS x ACT DR6 lensing x Planck ISW combined-probes analysis"
+readme = "README.md"
+keywords = ["cosmology"]
+classifiers = [
+    # Change to "Development Status :: 5 - Production/Stable" on 1.0 release.
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Programming Language :: Python",
+]
+license = "MIT"
+license-files = ["LICENSE"]
+
+requires-python = ">= 3.10"
+dependencies = [
+    "classy             >= 3",
+    "pymaster           >= 2",
+    "pyccl              >= 3",
+    "cosmic-toolbox     >= 0.4",
+    "numpy              >= 2",
+    "scipy              >= 1.12",
+    "astropy            >= 5",
+    "matplotlib         >= 3",
+    "h5py               >= 3",
+    "pandas             >= 2",
+    "scikit-learn       >= 1",
+    "tensorflow         >= 2",
+    "pyyaml             >= 6",
+    "tqdm               >= 4",
+    "numba              >= 0.60",
+    "jax                >= 0.4",
+    "healpy             >= 1",
+    "sacc               >= 2",
+    "filelock           >= 3",
+    "hdf5plugin         >= 4",
+    "cosmo-torrent      >= 0.2",
+    "upanda",
+    "multiprobe_framework",
+    "UFalcon",
+]
+
+[dependency-groups]
+test = [
+    "pytest     >= 7",
+    "pytest-cov >= 7",
+    "ruff       >= 0.12",
+]
+docs = [
+    "mkdocs-material                >= 9",
+    "mkdocstrings-python            >= 1",
+    "mkdocs-include-markdown-plugin >= 6",
+    "mkdocs-section-index           >= 0.3",
+    "mkdocs-same-dir                >= 0.1",
+    "mkdocs-exclude                 >= 1",
+    "markdown-include               >= 0.8",
+]
+dev = [
+    "uv            >= 0.9",
+    "pre-commit    >= 4",
+    "pre-commit-uv >= 4",
+    {include-group = "test"},
+    {include-group = "docs"},
+]
+
+[project.urls]
+Source = "https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/multiprobe_desi_act_isw"
+
+
+# Git-sourced dependencies (not on PyPI)
+
+[tool.uv.sources]
+upanda               = { git = "git@cosmo-gitlab.phys.ethz.ch:alexander.reeves/upanda.git" }
+multiprobe_framework = { git = "git@cosmo-gitlab.phys.ethz.ch:alexander.reeves/multiprobe_framework.git" }
+UFalcon              = { git = "git@cosmo-gitlab.phys.ethz.ch:cosmo/UFalcon.git" }
+
+
+# Build backend: UV
+
+[build-system]
+requires      = ["uv_build >= 0.9.8"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-include = [
+    "tests/**",
+    "docs/**",
+]
+
+
+# Code formatter and linter: Ruff
+
+[tool.ruff]
+line-length = 88
+include = ["pyproject.toml", "src/**/*.py", "tests/**/*.*"]
+
+    [tool.ruff.format]
+    quote-style           = "double"
+    line-ending           = "lf"
+    docstring-code-format = false
+
+    [tool.ruff.lint]
+    preview = false
+    fixable = ["ALL"]
+    extend-select = [
+        "F",                  # basic linter rules
+        "E",                  # code style errors
+        "W",                  # code style warnings
+        "B",                  # possible bugs
+        "C4",                 # correct comprehensions
+        "PIE",                # miscellaneous lints
+        "RSE",                # raised exceptions
+        "Q",                  # quotation marks
+        "I",                  # import order (isort)
+        "PT",                 # pyTest style
+        "T10",                # debugger calls
+        "UP",                 # upgradable code
+        "RUF100",             # unnecessary `noqa` directives
+    ]
+    ignore = [
+        "E741",               # ambiguous variable name `l`
+        "B006",               # mutable structure as default argument
+        "B905",               # `zip()` without an explicit `strict=`
+        "PT011",              # `pytest.raises(ValueError)` too broad
+    ]
+
+
+    [tool.ruff.lint.per-file-ignores]
+    "__init__.py" = [
+        "F401",               # imported but unused
+    ]
+
+    [tool.ruff.lint.isort]
+    section-order = [
+        "future",
+        "local-folder",
+        "first-party",
+        "third-party",
+        "standard-library",
+    ]
+
+
+# Test framework: pyTest
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--verbose", "--durations=0", "--durations-min=5"]
+console_output_style = "count"
+
+[tool.coverage.run]
+source = ["src/"]
+branch = true
+data_file = "build/coverage/.coverage"
+
+[tool.coverage.html]
+directory = "build/coverage"
+
+[tool.coverage.xml]
+output = "build/coverage/coverage.xml"

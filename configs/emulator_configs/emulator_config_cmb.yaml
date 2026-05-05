@@ -1,0 +1,55 @@
+
+parameters:
+    - name: omega_cdm
+      classy_name: omega_cdm
+      min: 0.050
+      max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      classy_name: omega_b
+      min: 0.01875
+      max: 0.02625
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: sigma8
+      classy_name: sigma8
+      min: 0.4
+      max: 1.1
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: n_s
+      classy_name: n_s
+      min: 0.8
+      max: 1.2
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      classy_name: h
+      min: 0.4
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: tau
+      classy_name: tau_reio
+      min: 0.01
+      max: 0.12
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu
+      classy_name: m_ncdm
+      distribution: flat
+      min: 0.0
+      max: 0.8
+
+    - name: A_L
+      classy_name: A_L
+      distribution: flat
+      min: 0.0
+      max: 10

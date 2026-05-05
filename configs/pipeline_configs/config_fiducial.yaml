@@ -1,0 +1,583 @@
+## This is an example yaml-file with parameters used to run the example-scripts for the covariance matrix generation
+cosmogrid_fiducial_highbox:
+  h: 0.6736
+  Om: 0.315
+  Ob: 0.0493
+  Oc: 0.2657
+  ns: 0.9649
+  m_nu: 0.02
+  s8: 0.8149237065157852
+  tau: 0.054
+  bl: 1.837
+  bc: 2.086
+  O_nu: 0.0014197466735303636
+  TCMB: 2.7255
+  Neff: 3.046
+  A_IA: 0.0
+
+
+cosmogrid_fiducial:
+  h: 0.6736
+  Om: 0.26
+  Ob: 0.0493
+  Oc: 0.2107
+  ns: 0.9649
+  m_nu: 0.02
+  s8: 0.84
+  tau: 0.054
+  bl: 1.837
+  bc: 2.086
+  O_nu: 0.0014197466735303636
+  TCMB: 2.7255
+  Neff: 3.046
+  A_IA: 0.0
+
+cosmogrid_high_mnu:
+  h: 0.6736
+  Om: 0.26
+  Ob: 0.0493
+  Oc: 0.2107
+  ns: 0.9649
+  m_nu: 0.05
+  s8: 0.84
+  tau: 0.054
+  bl: 1.837
+  bc: 2.086
+  O_nu: 0.0042592400205910905
+  TCMB: 2.7255
+  Neff: 3.046
+  A_IA: 0.0
+
+cosmogrid_setup:
+  boxsize: 900
+  n_particles: 575930368 #832**3
+
+
+analysis_setup:
+  path_wsp: '/masks/apodized_workspaces/pymaster_workspace_apodised_1.0deg'
+  nside: 2048
+
+  spectra: {'tt', 'ee', 'te', 'kk', 'll', 'cc', 'kt', 'ct', 'lt', 'lk', 'ck', 'gg_11', 'gg_12', 'gg_13', 'gg_14', 'gg_15', 'gg_22', 'gg_23',
+  'gg_24', 'gg_25', 'gg_33', 'gg_34', 'gg_35', 'gg_44', 'gg_45', 'gg_55', 'tg_1', 'tg_2', 'tg_3', 'tg_4', 'tg_5', 'kg_1', 'kg_2', 'kg_3', 'kg_4', 'kg_5',
+  'cg_1', 'cg_2', 'cg_3', 'cg_4', 'cg_5', 'lg_1', 'lg_2', 'lg_3', 'lg_4', 'lg_5'} # 46 spectra
+
+  ufalcon_spectra: {'gg_11', 'gg_12', 'gg_13', 'gg_14', 'gg_15', 'gg_22', 'gg_23', 'gg_24',
+  'gg_25', 'gg_33', 'gg_34', 'gg_35', 'gg_44', 'gg_45', 'gg_55', 'll', 'cc', 'tg_1', 'tg_2', 'tg_3', 'tg_4', 'tg_5', 'kg_1', 'kg_2', 'kg_3', 'kg_4', 'kg_5', 'cg_1',
+  'cg_2', 'cg_3', 'cg_4', 'cg_5', 'lg_1', 'lg_2', 'lg_3', 'lg_4', 'lg_5', 'kt', 'ct', 'lt', 'lk', 'ck','kk'} #43 spectra
+
+  analysis_spectra: {'gg_11', 'gg_12', 'gg_13', 'gg_14', 'gg_15', 'gg_22', 'gg_23', 'gg_24', 'gg_25', 'gg_33', 'gg_34', 'gg_35', 'gg_44', 'gg_45',
+  'gg_55','ll', 'cc', 'kt', 'ct', 'lt', 'lk', 'ck', 'tg_3', 'tg_4', 'tg_5', 'kg_1', 'kg_2', 'kg_3', 'kg_4', 'kg_5', 'cg_4', 'cg_5', 'lg_3', 'lg_4',
+  'lg_5','kk', 'tt', 'ee', 'te'} # 39 spectra which are actually used in the analysis
+
+  isw: {'kt', 'ct', 'lt', 'tg_1', 'tg_2', 'tg_3', 'tg_4', 'tg_5'}
+
+  test: {'kk', 'ck', 'lk', 'kt', 'ct', 'lt', 'tg_3', 'tg_4'}
+
+  test_kk: {'ll','cc','ck','lk','kk'}
+
+  cmb_lensing: {'kk'}
+
+  cmb_lensing_act_cross: {'lka', 'cka', 'kag_1', 'kag_2', 'kag_3', 'kag_4', 'kag_5', 'kad_1', 'kad_2', 'kad_3', 'kad_4'}
+
+  desi_lrg: {'dd_11', 'dd_22', 'dd_33', 'dd_44'}
+
+  cmb_lensing_act_cross_desi: {'dd_11', 'dd_22', 'dd_33', 'dd_44', 'kad_1', 'kad_2', 'kad_3', 'kad_4'}
+
+  cmb_lensing_act_cross_desi_isw: {'dd_11', 'dd_22', 'dd_33', 'dd_44', 'kad_1', 'kad_2', 'kad_3', 'kad_4', 'kat', 'td_1', 'td_2', 'td_3', 'td_4'}
+
+  cmb_lensing_act_cross_desi_with_auto: {'dd_11', 'dd_22', 'dd_33', 'dd_44', 'kad_1', 'kad_2', 'kad_3', 'kad_4', 'kaka'}
+
+  cmb_lensing_act_cross_desi_with_auto_isw: {'dd_11', 'dd_22', 'dd_33', 'dd_44', 'kad_1', 'kad_2', 'kad_3', 'kad_4', 'kat', 'td_1', 'td_2', 'td_3', 'td_4', 'kaka'}
+
+  cmb_lensing_act_and_cross: {'kaka', 'lka', 'cka', 'kag_1', 'kag_2', 'kag_3', 'kag_4', 'kag_5'}
+
+  cmb_lensing_act_cross_desi_with_auto_isw_kids: {'dd_11', 'dd_22', 'dd_33', 'dd_44', 'kad_1', 'kad_2', 'kad_3', 'kad_4', 'kat', 'td_1', 'td_2', 'td_3', 'td_4',
+  'gg_11', 'gg_12', 'gg_13', 'gg_14', 'gg_15', 'gg_22', 'gg_23', 'gg_24', 'gg_25', 'gg_33', 'gg_34', 'gg_35', 'gg_44', 'gg_45',
+  'gg_55', 'kaka'}
+
+  isw_act_desi: {'kat', 'td_1', 'td_2', 'td_3', 'td_4'}
+
+  kt: {'kt'}
+
+  # some useful subsets of spectra
+  cmb: {'tt', 'te', 'ee'}
+  wl: {'gg_11', 'gg_12', 'gg_13', 'gg_14', 'gg_15', 'gg_22', 'gg_23', 'gg_24', 'gg_25', 'gg_33', 'gg_34', 'gg_35', 'gg_44', 'gg_45', 'gg_55'}
+  lss_no_wl: {'ll', 'cc','lg_3', 'lg_4', 'lg_5', 'cg_4', 'cg_5', 'lk', 'ck', 'kg_1', 'kg_2', 'kg_3', 'kg_4', 'kg_5', 'tg_3', 'tg_4', 'tg_5','lt','ct', 'kt'}
+  lss_no_cmblens: {'gg_11', 'gg_12', 'gg_13', 'gg_14', 'gg_15', 'gg_22', 'gg_23','gg_24', 'gg_25', 'gg_33', 'gg_34', 'gg_35', 'gg_44', 'gg_45', 'gg_55', 'll', 'cc','lg_3', 'lg_4', 'lg_5', 'cg_4', 'cg_5','tg_3', 'tg_4', 'tg_5','lt','ct'}
+  clustering_alone: {'ll', 'cc'}
+  cmb_xcorr: {'lk', 'ck', 'kg_1', 'kg_2', 'kg_3', 'kg_4', 'kg_5','kt'}
+
+  # miscellaneous data set up
+  KIDS_Z_CUTS:
+    - [0.1, 0.3]
+    - [0.3, 0.5]
+    - [0.5, 0.7]
+    - [0.7, 0.9]
+    - [0.9, 1.2]
+
+  # autos
+  tt_n_bin: 215
+  tt_lmin: 30
+  tt_lmax: 2508
+
+  ee_n_bin: 199
+  ee_lmin: 2
+  ee_lmax: 2508
+
+  te_n_bin: 199
+  te_lmin: 2
+  te_lmax: 2508
+
+  kk_lmin: 8
+  kk_lmax: 400
+  kk_n_bin: 9
+  kk_f_sky : 0.671 # fsky used in the planck18 lensing paper #https://arxiv.org/abs/1807.06210
+
+  ll_lmin: 30
+  ll_lmax: 110
+  ll_n_bin: 5
+  ll_noise_realization: cl_poisson_lowz_mean
+  ll_mask_1: mask_l
+  ll_mask_2: mask_l
+
+  cc_lmin: 30
+  cc_lmax: 210
+  cc_n_bin: 7
+  cc_noise_realization: cl_poisson_cmass_mean
+  cc_mask_1: mask_c
+  cc_mask_2: mask_c
+
+  gg_11_lmin: 100
+  gg_11_lmax: 1500
+  gg_11_n_bin: 8
+  gg_11_bin_1: 1
+  gg_11_bin_2: 1
+  gg_11_noise_realization: True
+
+  gg_22_lmin: 100
+  gg_22_lmax: 1500
+  gg_22_n_bin: 8
+  gg_22_bin_1: 2
+  gg_22_bin_2: 2
+  gg_22_noise_realization: True
+
+  gg_33_lmin: 100
+  gg_33_lmax: 1500
+  gg_33_n_bin: 8
+  gg_33_bin_1: 3
+  gg_33_bin_2: 3
+  gg_33_noise_realization: True
+
+  gg_44_lmin: 100
+  gg_44_lmax: 1500
+  gg_44_n_bin: 8
+  gg_44_bin_1: 4
+  gg_44_bin_2: 4
+  gg_44_noise_realization: True
+
+  gg_55_lmin: 100
+  gg_55_lmax: 1500
+  gg_55_n_bin: 8
+  gg_55_bin_1: 5
+  gg_55_bin_2: 5
+  gg_55_noise_realization: True
+
+  #bmodes
+  gg_11_bb_lmin: 100
+  gg_11_bb_lmax: 1500
+  gg_11_bb_n_bin: 8
+  gg_11_bb_bin_1: 1
+  gg_11_bb_bin_2: 1
+  gg_11_bb_noise_realization: True
+
+  gg_22_bb_lmin: 100
+  gg_22_bb_lmax: 1500
+  gg_22_bb_n_bin: 8
+  gg_22_bb_bin_1: 2
+  gg_22_bb_bin_2: 2
+  gg_22_bb_noise_realization: True
+
+  gg_33_bb_lmin: 100
+  gg_33_bb_lmax: 1500
+  gg_33_bb_n_bin: 8
+  gg_33_bb_bin_1: 3
+  gg_33_bb_bin_2: 3
+  gg_33_bb_noise_realization: True
+
+  gg_44_bb_lmin: 100
+  gg_44_bb_lmax: 1500
+  gg_44_bb_n_bin: 8
+  gg_44_bb_bin_1: 4
+  gg_44_bb_bin_2: 4
+  gg_44_bb_noise_realization: True
+
+  gg_55_bb_lmin: 100
+  gg_55_bb_lmax: 1500
+  gg_55_bb_n_bin: 8
+  gg_55_bb_bin_1: 5
+  gg_55_bb_bin_2: 5
+  gg_55_bb_noise_realization: True
+
+  # crosses
+
+  kt_lmin: 20
+  kt_lmax: 120
+  kt_n_bin: 6
+  kt_mask_1: mask_k
+  kt_mask_2: mask_t
+  kt_instrument_beam: w_beam_I
+
+  ct_lmin: 20
+  ct_lmax: 70
+  ct_n_bin: 5
+  ct_mask_1: mask_c
+  ct_mask_2: mask_t
+  ct_instrument_beam: w_beam_I
+
+  lt_lmin: 20
+  lt_lmax: 70
+  lt_n_bin: 5
+  lt_mask_1: mask_l
+  lt_mask_2: mask_t
+  lt_instrument_beam: w_beam_I
+
+  lk_lmin: 30
+  lk_lmax: 110
+  lk_n_bin: 6
+  lk_mask_1: mask_l
+  lk_mask_2: mask_k
+
+  ck_lmin: 30
+  ck_lmax: 210
+  ck_n_bin: 6
+  ck_mask_1: mask_c
+  ck_mask_2: mask_k
+
+  gg_12_lmin: 100
+  gg_12_lmax: 1500
+  gg_12_n_bin: 8
+  gg_12_bin_1: 1
+  gg_12_bin_2: 2
+
+  gg_13_lmin: 100
+  gg_13_lmax: 1500
+  gg_13_n_bin: 8
+  gg_13_bin_1: 1
+  gg_13_bin_2: 3
+
+  gg_14_lmin: 100
+  gg_14_lmax: 1500
+  gg_14_n_bin: 8
+  gg_14_bin_1: 1
+  gg_14_bin_2: 4
+
+  gg_15_lmin: 100
+  gg_15_lmax: 1500
+  gg_15_n_bin: 8
+  gg_15_bin_1: 1
+  gg_15_bin_2: 5
+
+  gg_23_lmin: 100
+  gg_23_lmax: 1500
+  gg_23_n_bin: 8
+  gg_23_bin_1: 2
+  gg_23_bin_2: 3
+
+  gg_24_lmin: 100
+  gg_24_lmax: 1500
+  gg_24_n_bin: 8
+  gg_24_bin_1: 2
+  gg_24_bin_2: 4
+
+  gg_25_lmin: 100
+  gg_25_lmax: 1500
+  gg_25_n_bin: 8
+  gg_25_bin_1: 2
+  gg_25_bin_2: 5
+
+  gg_34_lmin: 100
+  gg_34_lmax: 1500
+  gg_34_n_bin: 8
+  gg_34_bin_1: 3
+  gg_34_bin_2: 4
+
+  gg_35_lmin: 100
+  gg_35_lmax: 1500
+  gg_35_n_bin: 8
+  gg_35_bin_1: 3
+  gg_35_bin_2: 5
+
+  gg_45_lmin: 100
+  gg_45_lmax: 1500
+  gg_45_n_bin: 8
+  gg_45_bin_1: 4
+  gg_45_bin_2: 5
+
+  tg_1_lmin: 20
+  tg_1_lmax: 90
+  tg_1_n_bin: 4
+  tg_1_bin_1: 1
+  tg_1_map_1: I_hmhs
+  tg_1_mask_1: mask_t
+  tg_1_instrument_beam: w_beam_I
+
+
+  tg_2_lmin: 20
+  tg_2_lmax: 90
+  tg_2_n_bin: 4
+  tg_2_bin_1: 2
+  tg_2_map_1: I_hmhs
+  tg_2_mask_1: mask_t
+  tg_2_instrument_beam: w_beam_I
+
+  tg_3_lmin: 20
+  tg_3_lmax: 90
+  tg_3_n_bin: 4
+  tg_3_bin_1: 3
+  tg_3_map_1: I_hmhs
+  tg_3_mask_1: mask_t
+  tg_3_instrument_beam: w_beam_I
+
+  tg_4_lmin: 20
+  tg_4_lmax: 90
+  tg_4_n_bin: 4
+  tg_4_bin_1: 4
+  tg_4_map_1: I_hmhs
+  tg_4_mask_1: mask_t
+  tg_4_instrument_beam: w_beam_I
+
+
+  tg_5_lmin: 20
+  tg_5_lmax: 90
+  tg_5_n_bin: 4
+  tg_5_bin_1: 5
+  tg_5_map_1: I_hmhs
+  tg_5_mask_1: mask_t
+  tg_5_instrument_beam: w_beam_I
+
+  kg_1_lmin: 30
+  kg_1_lmax: 400
+  kg_1_n_bin: 7
+  kg_1_bin_1: 1
+  kg_1_map_1: kappa_map
+  kg_1_mask_1: mask_k
+
+  kg_2_lmin: 30
+  kg_2_lmax: 400
+  kg_2_n_bin: 7
+  kg_2_bin_1: 2
+  kg_2_map_1: kappa_map
+  kg_2_mask_1: mask_k
+
+  kg_3_lmin: 30
+  kg_3_lmax: 400
+  kg_3_n_bin: 7
+  kg_3_bin_1: 3
+  kg_3_map_1: kappa_map
+  kg_3_mask_1: mask_k
+
+  kg_4_lmin: 30
+  kg_4_lmax: 400
+  kg_4_n_bin: 7
+  kg_4_bin_1: 4
+  kg_4_map_1: kappa_map
+  kg_4_mask_1: mask_k
+
+  kg_5_lmin: 30
+  kg_5_lmax: 400
+  kg_5_n_bin: 7
+  kg_5_bin_1: 5
+  kg_5_map_1: kappa_map
+  kg_5_mask_1: mask_k
+
+  cg_1_lmin: 30
+  cg_1_lmax: 210
+  cg_1_n_bin: 6
+  cg_1_bin_1: 1
+  cg_1_map_1: map_cmass_G
+  cg_1_mask_1: mask_c
+
+  cg_2_lmin: 30
+  cg_2_lmax: 210
+  cg_2_n_bin: 6
+  cg_2_bin_1: 2
+  cg_2_map_1: map_cmass_G
+  cg_2_mask_1: mask_c
+
+  cg_3_lmin: 30
+  cg_3_lmax: 210
+  cg_3_n_bin: 6
+  cg_3_bin_1: 3
+  cg_3_map_1: map_cmass_G
+  cg_3_mask_1: mask_c
+
+  cg_4_lmin: 30
+  cg_4_lmax: 210
+  cg_4_n_bin: 6
+  cg_4_bin_1: 4
+  cg_4_map_1: map_cmass_G
+  cg_4_mask_1: mask_c
+
+  cg_5_lmin: 30
+  cg_5_lmax: 210
+  cg_5_n_bin: 6
+  cg_5_bin_1: 5
+  cg_5_map_1: map_cmass_G
+  cg_5_mask_1: mask_c
+
+  lg_1_lmin: 30
+  lg_1_lmax: 110
+  lg_1_n_bin: 6
+  lg_1_bin_1: 1
+  lg_1_map_1: map_lowz_G
+  lg_1_mask_1: mask_l
+
+  lg_2_lmin: 30
+  lg_2_lmax: 110
+  lg_2_n_bin: 6
+  lg_2_bin_1: 2
+  lg_2_map_1: map_lowz_G
+  lg_2_mask_1: mask_l
+
+  lg_3_lmin: 30
+  lg_3_lmax: 110
+  lg_3_n_bin: 6
+  lg_3_bin_1: 3
+  lg_3_map_1: map_lowz_G
+  lg_3_mask_1: mask_l
+
+  lg_4_lmin: 30
+  lg_4_lmax: 110
+  lg_4_n_bin: 6
+  lg_4_bin_1: 4
+  lg_4_map_1: map_lowz_G
+  lg_4_mask_1: mask_l
+
+  lg_5_lmin: 30
+  lg_5_lmax: 110
+  lg_5_n_bin: 6
+  lg_5_bin_1: 5
+  lg_5_map_1: map_lowz_G
+  lg_5_mask_1: mask_l
+
+
+  # actdr6 lensing cross-correaltions
+
+  lka_lmin: 40
+  lka_lmax: 110
+  lka_n_bin: 5
+  lka_mask_1: mask_l
+  lka_mask_2: mask_ka
+  lka_map_1: map_lowz_G
+  lka_map_2: map_kappa_act
+
+  cka_lmin: 40
+  cka_lmax: 210
+  cka_n_bin: 6
+  cka_mask_1: mask_c
+  cka_mask_2: mask_ka
+  cka_map_1: map_cmass_G
+  cka_map_2: map_kappa_act
+
+  kag_1_lmin: 40
+  kag_1_lmax: 600
+  kag_1_n_bin: 7
+  kag_1_mask_1: mask_k
+  kag_1_mask_2: mask_act
+  kag_1_map_1: kappa_map_act
+
+  kag_2_lmin: 40
+  kag_2_lmax: 600
+  kag_2_n_bin: 7
+  kag_2_mask_1: mask_k
+  kag_2_mask_2: mask_act
+  kag_2_map_1: map_kappa_act
+
+  kag_3_lmin: 40
+  kag_3_lmax: 600
+  kag_3_n_bin: 7
+  kag_3_mask_1: mask_k
+  kag_3_mask_2: mask_act
+  kag_3_map_1: kappa_map_act
+
+  kag_4_lmin: 40
+  kag_4_lmax: 600
+  kag_4_n_bin: 7
+  kag_4_mask_1: mask_k
+  kag_4_mask_2: mask_act
+  kag_4_map_1: map_kappa_act
+
+  kag_5_lmin: 40
+  kag_5_lmax: 600
+  kag_5_n_bin: 7
+  kag_5_mask_1: mask_k
+  kag_5_mask_2: mask_act
+  kag_5_map_1: kappa_map_act
+
+
+# DESI LRG set up - linear theory
+
+  dd_11_lmin: 30
+  dd_11_lmax: 185
+  dd_11_n_bin: 5
+  dd_11_bin_1: 1
+  dd_11_bin_2: 1
+  dd_11_noise_realization: True
+
+
+  dd_22_lmin: 30
+  dd_22_lmax: 215
+  dd_22_n_bin: 5
+  dd_22_bin_1: 2
+  dd_22_bin_2: 2
+  dd_22_noise_realization: True
+
+  dd_33_lmin: 30
+  dd_33_lmax: 235
+  dd_33_n_bin: 5
+  dd_33_bin_1: 3
+  dd_33_bin_2: 3
+  dd_33_noise_realization: True
+
+  dd_44_lmin: 30
+  dd_44_lmax: 245
+  dd_44_n_bin: 5
+  dd_44_bin_1: 4
+  dd_44_bin_2: 4
+  dd_44_noise_realization: True
+
+  kad_1_lmin: 40
+  kad_1_lmax: 185
+  kad_1_n_bin: 5
+
+  kad_2_lmin: 40
+  kad_2_lmax: 215
+  kad_2_n_bin: 5
+
+  kad_3_lmin: 40
+  kad_3_lmax: 235
+  kad_3_n_bin: 5
+
+  kad_4_lmin: 40
+  kad_4_lmax: 245
+  kad_4_n_bin: 5
+
+  kat_lmin: 40
+  kat_lmax: 90
+  kat_n_bin: 4
+
+  td_1_lmin: 20
+  td_1_lmax: 90
+  td_1_n_bin: 4
+
+  td_2_lmin: 20
+  td_2_lmax: 90
+  td_2_n_bin: 4
+
+  td_3_lmin: 20
+  td_3_lmax: 90
+  td_3_n_bin: 4
+
+  td_4_lmin: 20
+  td_4_lmax: 90
+  td_4_n_bin: 4

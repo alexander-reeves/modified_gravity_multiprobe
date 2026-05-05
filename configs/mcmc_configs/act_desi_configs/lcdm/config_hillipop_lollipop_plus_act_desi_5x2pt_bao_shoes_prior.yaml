@@ -1,0 +1,272 @@
+fixed_cosmology_parameters:
+
+    - name: A_L
+      value: 1.0
+
+    - name: fEDE
+      value: 0.001
+
+    - name: thetai_scf
+      value: 2.0
+
+    - name:  log10z_c
+      value: 3.3
+
+    - name: m_nu
+      value: 0.02
+
+    - name: cal143A
+      value: 1.0
+
+    - name: beta_radio
+      value: -0.8
+
+    #Polar efficiency parameters
+    - name: pe100A
+      value: 1.0
+
+    - name: pe100B
+      value: 1.0
+
+    - name: pe143A
+      value: 1.0
+
+    - name: pe143B
+      value: 1.0
+
+    - name: pe217A
+      value: 0.975
+
+    - name: pe217B
+      value: 0.975
+
+    - name: w0
+      value: -1.0
+
+    - name: wa
+      value: 0.0
+
+variable_cosmology_parameters:
+
+    - name: omega_cdm
+      prior_min: 0.05
+      prior_max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      prior_min: 0.019
+      prior_max: 0.026
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: sigma8
+      prior_min: 0.3
+      prior_max: 1.3
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: n_s
+      prior_min: 0.84
+      prior_max: 1.1
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      prior_min: 0.60
+      prior_max: 0.82
+      distribution: gaussian
+      distribution_kwargs: {'cov':0.00010816, 'mu':0.7304}
+
+    - name: tau
+      prior_min: 0.02
+      prior_max: 0.08
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: bias_d1
+      prior_min: 0.1
+      prior_max: 5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: bias_d2
+      prior_min: 0.1
+      prior_max: 5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: bias_d3
+      prior_min: 0.1
+      prior_max: 5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: bias_d4
+      prior_min: 0.1
+      prior_max: 5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: logT_AGN
+      prior_min: 7.1
+      prior_max: 8.5
+      distribution: flat
+      distribution_kwargs: {}
+
+
+    - name: sn_1
+      prior_min: 0
+      prior_max: 10
+      distribution: gaussian
+      distribution_kwargs: {"cov":1.49, "mu":4.07}
+
+    - name: sn_2
+      prior_min: 0
+      prior_max: 10
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.455, "mu":2.25}
+
+    - name: sn_3
+      prior_min: 0
+      prior_max: 10
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.378, "mu":2.05}
+
+    - name: sn_4
+      prior_min: 0
+      prior_max: 10
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.455, "mu":2.25}
+
+    - name: mag_bias_d1
+      prior_min: 0
+      prior_max: 2
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.00944784, "mu":0.972}
+
+    - name: mag_bias_d2
+      prior_min: 0
+      prior_max: 2
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.01089936, "mu":1.044}
+
+    - name: mag_bias_d3
+      prior_min: 0
+      prior_max: 2
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.00948676, "mu":0.974}
+
+    - name: mag_bias_d4
+      prior_min: 0
+      prior_max: 2
+      distribution: gaussian
+      distribution_kwargs: {"cov":0.00976144, "mu":0.988}
+
+
+nuisance_parameters:
+    - name: A_planck
+      prior_min: 0.9
+      prior_max: 1.1
+      distribution: gaussian
+      distribution_kwargs: {'cov':0.00000625, 'mu':1.0}
+
+
+    - name: cal100A
+      prior_min: 0.9
+      prior_max: 1.1
+      distribution: flat
+
+    - name: cal100B
+      prior_min: 0.9
+      prior_max: 1.1
+      distribution: flat
+
+    # - name: cal143A
+    #   value: 1.0
+    #   distribution: flat
+
+    - name: cal143B
+      prior_min: 0.9
+      prior_max: 1.1
+      distribution: flat
+
+    - name: cal217A
+      prior_min: 0.9
+      prior_max: 1.1
+      distribution: flat
+
+    - name: cal217B
+      prior_min: 0.9
+      prior_max: 1.1
+      distribution: flat
+
+    - name: Aradio
+      prior_min: 0.0
+      prior_max: 150.0
+      distribution: flat
+
+    # - name: beta_radio
+    #   value: -0.8
+
+    - name: Adusty
+      prior_min: 0.0
+      prior_max: 150.0
+
+    # - name: beta_dusty
+    #   value: "lambda beta_cib: beta_cib"
+
+    - name: AdustT
+      distribution: gaussian
+      prior_min: 0.5
+      prior_max: 1.5
+      distribution_kwargs: {'cov':0.01, 'mu':1.0}
+
+    - name: beta_dustT
+      distribution: gaussian
+      prior_min: 1.4
+      prior_max: 1.6
+      distribution_kwargs: {'cov':0.0001, 'mu':1.51}
+
+    - name: AdustP
+      distribution: gaussian
+      prior_min: 0.7
+      prior_max: 1.3
+      distribution_kwargs: {'cov':0.01, 'mu':1.0}
+
+    - name: beta_dustP
+      distribution: gaussian
+      prior_min: 1.5
+      prior_max: 1.7
+      distribution_kwargs: {'cov':0.0001, 'mu':1.59}
+
+    - name: Acib
+      prior_min: 0.0
+      prior_max: 20.0
+
+    - name: beta_cib
+      distribution: gaussian
+      prior_min: 1.6
+      prior_max: 1.9
+      distribution_kwargs: {'cov':0.0036, 'mu':1.75}
+
+    - name: Atsz
+      prior_min: 0.0
+      prior_max: 50.0
+      distribution: flat
+
+    - name: Aksz
+      prior_min: 0.0
+      prior_max: 50.0
+      distribution: flat
+
+    - name: xi
+      prior_min: -1.0
+      prior_max: 1.0
+      distribution: flat
+
+spectra_list:
+  - ['tt', 'te', 'ee', 'dd_11', 'dd_22', 'dd_33', 'dd_44', 'kad_1', 'kad_2', 'kad_3', 'kad_4', 'td_1', 'td_2', 'td_3', 'td_4', 'kat','kaka']
+
+experiments_list:
+  - ["hillipop", "lollipop","general_lss", "desi_bao_dr2"]
