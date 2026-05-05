@@ -38,18 +38,24 @@ multiprobe_desi_act_isw/
 The package uses [uv](https://docs.astral.sh/uv/) for dependency management.
 
 ```bash
-# Install the package and all dependencies (including UPanda and multiprobe_framework)
+# Install the package and all dependencies (including UPanda)
 uv pip install -e ".[dev]" --python $VENV/bin/python
 ```
 
-UPanda and multiprobe_framework are declared as git dependencies and will be fetched
-automatically from the ETH cosmo-gitlab. To install UPanda manually:
+UPanda is declared as a git dependency and will be fetched automatically from
+cosmo-gitlab. To install it manually:
 
 ```bash
 UV_CACHE_DIR=/cluster/project/refregier/areeves/uv-cache \
-  uv pip install git+https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/upanda.git \
+  uv pip install git+ssh://git@cosmo-gitlab.phys.ethz.ch/alexander.reeves/upanda.git \
   --python $VENV/bin/python
 ```
+
+> **Note on multiprobe_framework:** this repo uses `multiprobe_framework` as a
+> **data dependency only** — the emulator weights, covariance matrices, chains, and
+> pipeline configs all live inside that installation on Euler. See
+> [DATA_PRODUCTS.md](DATA_PRODUCTS.md) for the full paths. No code from
+> `multiprobe_framework` needs to be run directly.
 
 ## Environment setup (Euler cluster)
 
@@ -88,7 +94,8 @@ $VENV/bin/python scripts/run_mcmc.py \
 | Package | Source | Purpose |
 |---------|--------|---------|
 | [UPanda](https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/upanda) | cosmo-gitlab | Emulator loading, CMB/BAO likelihoods, MCMC runner |
-| [multiprobe_framework](https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/multiprobe_framework) | cosmo-gitlab | Shared theory code and data utilities |
+| [multiprobe_framework](https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/multiprobe_framework) | cosmo-gitlab (Euler) | **Data only** — emulator weights, covariance, chains, configs |
+| [UFalcon](https://cosmo-gitlab.phys.ethz.ch/cosmo/UFalcon) | cosmo-gitlab | N-body map / pseudo-Cℓ generation |
 | pymaster | PyPI | NaMaster pseudo-Cℓ estimation |
 | classy / AxiCLASS | PyPI / GitHub | Boltzmann solver |
 | pyccl | PyPI | CCL for lensing kernels |
