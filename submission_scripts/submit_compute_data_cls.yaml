@@ -1,0 +1,30 @@
+- parameters:
+    - scripts_dir: scripts
+    - executable1: compute_dv.py
+
+# - name: compute_data_cls
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 43' --n_jobs=43 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/pymaster_workspace_apodised_1.0degfiducial_setup --system=slurm --verbosity=debug --apodization_scale=1.0 --bmodes
+
+# - name: compute_data_cls_2048
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 43' --n_jobs=43 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/pymaster_workspace_apodised_1.0degfiducial_setup_2048 --system=slurm --verbosity=debug --apodization_scale=1.0 --bmodes --nside=2048 --extra_piece=fiducial_2048
+
+# - name: compute_data_cls_desi_act_lensing
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 8' --n_jobs=8 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg --system=slurm --verbosity=debug --apodization_scale=1.0 --nside=2048 --extra_piece=fiducial_2048_act_desi_lensing_alex_noise4 --spectra_subset=cmb_lensing_act_cross_desi
+
+# - name: compute_data_cls_desi_act_lensing_no_desi_noise
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 8' --n_jobs=8 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg --system=slurm --verbosity=debug --apodization_scale=1.0 --nside=2048 --extra_piece=fiducial_2048_act_desi_lensing_no_desi_noise --spectra_subset=cmb_lensing_act_cross_desi --no_desi_noise
+
+# - name: compute_data_cls_desi_act_lensing_with_isw_no_desi_noise
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 13' --n_jobs=13 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg --system=slurm --verbosity=debug --apodization_scale=1.0 --nside=2048 --extra_piece=fiducial_2048_act_desi_lensing_isw_no_desi_noise --spectra_subset=cmb_lensing_act_cross_desi_isw --no_desi_noise
+
+- name: compute_data_cls_desi_act_lensing_with_isw_kids_no_desi_noise
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 28' --n_jobs=13 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg --system=slurm --verbosity=debug --apodization_scale=1.0 --nside=2048 --extra_piece=fiducial_2048_act_desi_lensing_isw_kids_no_desi_noise --spectra_subset=cmb_lensing_act_cross_desi_with_auto_isw_kids --no_desi_noise
+
+# - name: compute_data_cls_tt_setup_1024_maps
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 15' --n_jobs=15 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/pymaster_workspace_apodised_1.0degtt_setup --system=slurm --verbosity=debug --apodization_scale=1.0 --bmodes --spectra_subset=wl_alone --config=config_tt.yaml --extra_piece="tt_setup_1024"
+
+# - name: compute_data_cls_tt_setup
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 15' --n_jobs=15 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/pymaster_workspace_apodised_1.0degtt_setup_nobeam_2048 --system=slurm --verbosity=debug --apodization_scale=1.0 --bmodes --spectra_subset=wl_alone --config=config_tt.yaml --extra_piece="no_beam_2048" --no_pixwin --path_kids=survey_data/data_kids_1000/compressed_catalogs_2048 --nside=2048
+
+# - name: compute_data_cls_tt_setup_beam
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 15' --n_jobs=15 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --path_wsp=masks/apodized_workspaces/pymaster_workspace_apodised_1.0degtt_setup_beam_2048 --system=slurm --verbosity=debug --apodization_scale=1.0 --bmodes --spectra_subset=wl_alone --config=config_tt.yaml --extra_piece="beam_2048" --path_kids=survey_data/data_kids_1000/compressed_catalogs_2048 --nside=2048

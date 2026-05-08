@@ -1,0 +1,418 @@
+"""
+Generate emulator training data using MGCAMB (https://github.com/sfu-cosmo/MGCAMB).
+
+Three output modes selectable via --output_mode:
+
+* cmb   — lensed scalar CMB Cls (TT, EE, TE, BB) up to --ellmax
+* hz    — H(z) on a user-supplied z-grid
+* pklin — linear matter power spectrum P_lin(k, z) on a user-supplied (k, z) grid
+          (default: COSMOPOWER baseline — k log-spaced 420 modes ∈ [1e-5, 10] Mpc^-1,
+           z linear 100 points ∈ [0, 5]; Spurio Mancini et al. 2022)
+
+The Latin-hypercube sampling, esub main/merge structure, and HDF5 merge logic
+mirror scripts/generate_emulator_training_data.py. MGCAMB is assumed to be
+installed in the active venv: this script `import camb` and uses
+`pars.set_mgparams(...)` for the MG-specific knobs.
+
+The script's selector flag is named --output_mode (NOT --mode) to avoid
+colliding with esub's own --mode=jobarray.
+"""
+from __future__ import annotations
+
+import argparse
+import multiprocessing as mp
+import os
+from collections import defaultdict
+
+import h5py
+import numpy as np
+from tqdm.auto import tqdm
+
+mp.set_start_method("fork", force=True)
+
+
+def set_omp_threads(fallback: int = 4) -> None:
+    """Set OMP_NUM_THREADS from Slurm before any heavy imports."""
+    threads = os.getenv("SLURM_CPUS_PER_TASK")
+    if threads is None:
+        threads = (
+            os.getenv("SLURM_CPUS_ON_NODE")
+            or os.getenv("SLURM_JOB_CPUS_PER_NODE")
+            or os.getenv("SLURM_NPROCS")
+        )
+    if threads is None:
+        threads = str(min(fallback, mp.cpu_count()))
+    os.environ["OMP_NUM_THREADS"] = str(int(threads))
+
+
+set_omp_threads()
+print("OMP_NUM_THREADS =", os.environ["OMP_NUM_THREADS"])
+
+from cosmic_toolbox import logger  # noqa: E402
+from scipy.stats import qmc  # noqa: E402
+
+from multiprobe_framework import emulator, utils  # noqa: E402
+
+LOGGER = logger.get_logger(__name__)
+
+VALID_MODES = ("cmb", "hz", "pklin")
+
+
+def setup(args):
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--output_mode",
+        type=str,
+        required=True,
+        choices=VALID_MODES,
+        help="Which emulator training quantity to generate.",
+    )
+    parser.add_argument("--num_samps_per_index", type=int, required=True)
+    parser.add_argument(
+        "--n_gridpoints",
+        type=int,
+        required=True,
+        help="Total LHC points; should equal n_jobs * num_samps_per_index.",
+    )
+    parser.add_argument(
+        "--filename_config_emu",
+        type=str,
+        required=True,
+        help="Emulator config (sampled parameters + priors + MG block + grids).",
+    )
+    parser.add_argument("--scratch", type=str, required=True)
+    parser.add_argument("--verbosity", default="warning", type=str)
+
+    # CMB-only
+    parser.add_argument("--ellmax", type=int, default=5500)
+    parser.add_argument("--high_prec", action="store_true")
+
+    # H(z) and pklin grids — CLI overrides config
+    parser.add_argument("--z_min", type=float, default=None)
+    parser.add_argument("--z_max", type=float, default=None)
+    parser.add_argument("--n_z", type=int, default=None)
+    parser.add_argument("--z_spacing", type=str, default=None,
+                        choices=["linear", "log"])
+
+    # pklin-only
+    parser.add_argument("--k_min", type=float, default=None)
+    parser.add_argument("--k_max", type=float, default=None)
+    parser.add_argument("--n_k", type=int, default=None)
+    parser.add_argument("--k_spacing", type=str, default=None,
+                        choices=["linear", "log"])
+    parser.add_argument("--k_units", type=str, default=None,
+                        choices=["Mpc-1", "h_Mpc-1"])
+
+    args = parser.parse_args(args)
+
+    config_emu = utils.load_config(args.filename_config_emu)
+    parameters = config_emu["parameters"]
+    mg_fixed = config_emu.get("mg_fixed", {}) or {}
+
+    distributions = [p["distribution"] for p in parameters]
+    prior_ranges = []
+    for param in parameters:
+        dist = param["distribution"]
+        if dist == "flat":
+            prior_ranges.append((param["min"], param["max"]))
+        elif dist == "gaussian":
+            kw = param.get("distribution_kwargs", {}) or {}
+            mu = kw.get("mu")
+            cov = kw.get("cov")
+            if mu is None or cov is None:
+                raise ValueError(
+                    f"Gaussian prior for {param['name']} needs mu & cov in "
+                    "distribution_kwargs."
+                )
+            prior_ranges.append((mu, np.sqrt(cov)))
+        else:
+            raise ValueError(f"Unknown distribution type: {dist}")
+
+    z_grid = _build_z_grid(args, config_emu)
+    k_grid = _build_k_grid(args, config_emu) if args.output_mode == "pklin" else None
+
+    logger.set_logger_level(LOGGER, str(args.verbosity))
+    LOGGER.debug("CLI args: %s", args)
+
+    os.makedirs(args.scratch, exist_ok=True)
+
+    return {
+        "args": args,
+        "parameters": parameters,
+        "prior_ranges": prior_ranges,
+        "distributions": distributions,
+        "mg_fixed": mg_fixed,
+        "z_grid": z_grid,
+        "k_grid": k_grid,
+    }
+
+
+def _build_z_grid(args, config_emu):
+    """Build a 1D z-array from CLI flags falling back to config defaults."""
+    if args.output_mode == "cmb":
+        return None
+    cfg = config_emu.get("z_grid", {}) or {}
+    z_min = args.z_min if args.z_min is not None else cfg.get("z_min", 0.0)
+    z_max = args.z_max if args.z_max is not None else cfg.get("z_max", 5.0)
+    n_z = args.n_z if args.n_z is not None else cfg.get("n_z", 100)
+    spacing = args.z_spacing if args.z_spacing is not None else cfg.get("spacing", "linear")
+    if spacing == "log":
+        if z_min <= 0:
+            raise ValueError("Log z_spacing requires z_min > 0.")
+        return np.logspace(np.log10(z_min), np.log10(z_max), n_z)
+    return np.linspace(z_min, z_max, n_z)
+
+
+def _build_k_grid(args, config_emu):
+    """Build a 1D k-array; returns dict with array + units."""
+    cfg = config_emu.get("k_grid", {}) or {}
+    k_min = args.k_min if args.k_min is not None else cfg.get("k_min", 1e-5)
+    k_max = args.k_max if args.k_max is not None else cfg.get("k_max", 10.0)
+    n_k = args.n_k if args.n_k is not None else cfg.get("n_k", 420)
+    spacing = args.k_spacing if args.k_spacing is not None else cfg.get("spacing", "log")
+    units = args.k_units if args.k_units is not None else cfg.get("units", "Mpc-1")
+    if spacing == "log":
+        if k_min <= 0:
+            raise ValueError("Log k_spacing requires k_min > 0.")
+        k = np.logspace(np.log10(k_min), np.log10(k_max), n_k)
+    else:
+        k = np.linspace(k_min, k_max, n_k)
+    return {"k": k, "units": units}
+
+
+# ---------------------------------------------------------------------------
+# Per-mode CAMB calls
+# ---------------------------------------------------------------------------
+def _split_theta(theta_dict, parameters):
+    """Route sampled values into cosmology / initpower / mg keyword dicts."""
+    cosmo_kwargs, init_kwargs, mg_kwargs = {}, {}, {}
+    for p in parameters:
+        target = p.get("target", "cosmology")
+        camb_name = p.get("camb_name", p["name"])
+        value = theta_dict[p["name"]]
+        if target == "cosmology":
+            cosmo_kwargs[camb_name] = value
+        elif target == "initpower":
+            init_kwargs[camb_name] = value
+        elif target == "mg":
+            mg_kwargs[camb_name] = value
+        else:
+            raise ValueError(f"Unknown target {target!r} for {p['name']}")
+    # h is sampled but CAMB wants H0 in km/s/Mpc
+    if "H0" in cosmo_kwargs and cosmo_kwargs["H0"] < 5:
+        cosmo_kwargs["H0"] = 100.0 * cosmo_kwargs["H0"]
+    # ln10As → As
+    if "ln10As" in init_kwargs:
+        init_kwargs["As"] = 1e-10 * np.exp(init_kwargs.pop("ln10As"))
+    return cosmo_kwargs, init_kwargs, mg_kwargs
+
+
+def _build_camb_pars(theta_dict, parameters, mg_fixed):
+    import camb
+
+    cosmo_kwargs, init_kwargs, mg_kwargs = _split_theta(theta_dict, parameters)
+    pars = camb.CAMBparams()
+    pars.set_cosmology(**cosmo_kwargs)
+    pars.InitPower.set_params(**init_kwargs)
+    if mg_fixed or mg_kwargs:
+        pars.set_mgparams(**{**mg_fixed, **mg_kwargs})
+    return pars, camb
+
+
+def _compute_cmb(pars, camb_mod, args):
+    pars.set_for_lmax(args.ellmax, lens_potential_accuracy=1)
+    if args.high_prec:
+        pars.set_accuracy(AccuracyBoost=2.0, lSampleBoost=2.0, lAccuracyBoost=2.0)
+    results = camb_mod.get_results(pars)
+    cls = results.get_lensed_scalar_cls(CMB_unit="muK")  # (lmax+1, 4): TT,EE,BB,TE
+    return cls.flatten()
+
+
+def _compute_hz(pars, camb_mod, z_grid):
+    results = camb_mod.get_results(pars)
+    return np.asarray(results.hubble_parameter(z_grid))
+
+
+def _compute_pklin(pars, camb_mod, z_grid, k_grid):
+    hubble_units = (k_grid["units"] == "h_Mpc-1")
+    pk_interp = camb_mod.get_matter_power_interpolator(
+        pars,
+        nonlinear=False,
+        hubble_units=hubble_units,
+        k_hunit=hubble_units,
+        kmax=float(k_grid["k"].max()) * 1.05,
+        zmax=float(np.asarray(z_grid).max()) + 0.1,
+    )
+    pk = pk_interp.P(z_grid, k_grid["k"])  # shape (n_z, n_k)
+    return np.asarray(pk).flatten()
+
+
+# ---------------------------------------------------------------------------
+# Main / merge (esub entry points)
+# ---------------------------------------------------------------------------
+def main(indices, args):
+    state = setup(args)
+    args_ns = state["args"]
+    parameters = state["parameters"]
+    mg_fixed = state["mg_fixed"]
+    z_grid = state["z_grid"]
+    k_grid = state["k_grid"]
+
+    np.random.seed(42)
+    lhd = qmc.LatinHypercube(d=len(parameters)).random(n=args_ns.n_gridpoints)
+    sampled_values = emulator.sample_from_hypercube(
+        lhd, state["prior_ranges"], distributions=state["distributions"]
+    )
+
+    for index in indices:
+        start = index * args_ns.num_samps_per_index
+        end = start + args_ns.num_samps_per_index
+        sub_samples = sampled_values[start:end]
+
+        outputs_array, params_array = [], []
+        bad, skipped = [], []
+
+        pbar = tqdm(range(sub_samples.shape[0]),
+                    desc=f"Index {index} ({args_ns.output_mode})",
+                    unit="sample")
+        for j in pbar:
+            params = sub_samples[j]
+            theta_dict = {p["name"]: params[i] for i, p in enumerate(parameters)}
+            try:
+                pars, camb_mod = _build_camb_pars(theta_dict, parameters, mg_fixed)
+                if args_ns.output_mode == "cmb":
+                    out = _compute_cmb(pars, camb_mod, args_ns)
+                elif args_ns.output_mode == "hz":
+                    out = _compute_hz(pars, camb_mod, z_grid)
+                elif args_ns.output_mode == "pklin":
+                    out = _compute_pklin(pars, camb_mod, z_grid, k_grid)
+                else:
+                    raise ValueError(f"Unknown output_mode {args_ns.output_mode}")
+                outputs_array.append(out)
+                params_array.append(params)
+                pbar.set_postfix({"ok": len(outputs_array),
+                                  "fail": len(bad), "skip": len(skipped)})
+            except Exception as e:
+                LOGGER.warning(
+                    "Failed sample %d (job %d): %s | params=%s",
+                    j, index, e, theta_dict,
+                )
+                bad.append(j)
+                pbar.set_postfix({"ok": len(outputs_array),
+                                  "fail": len(bad), "skip": len(skipped)})
+
+        LOGGER.info("Index %d: ok=%d fail=%d skip=%d",
+                    index, len(outputs_array), len(bad), len(skipped))
+
+        outputs_array = np.array(outputs_array)
+        params_array = np.array(
+            params_array,
+            dtype=[(p["name"], float) for p in parameters],
+        )
+        np.savez(
+            os.path.join(args_ns.scratch, f"data_{index}.npz"),
+            cls=outputs_array,
+            params=params_array,
+        )
+        yield index
+
+
+def merge(indices, args, *, buffer_rows: int = 1_000) -> None:
+    """Collect per-job .npz files into a single HDF5 file."""
+    state = setup(args)
+    args_ns = state["args"]
+    z_grid = state["z_grid"]
+    k_grid = state["k_grid"]
+
+    DATASETS = ["cls", "params"]
+    true_shape: dict[str, tuple] = {}
+    true_dtype: dict[str, np.dtype] = {}
+    buffers: dict[str, list] = defaultdict(list)
+    offsets: dict[str, int] = defaultdict(int)
+    dsets: dict[str, h5py.Dataset] = {}
+
+    TARGET_CHUNK_KB = 3000
+    from hdf5plugin import Zstd
+    CODEC = Zstd(clevel=2)
+
+    def _require_once(h5, name, sample):
+        rows, *rest = sample.shape
+        true_shape[name] = tuple(rest)
+        true_dtype[name] = sample.dtype
+        row_bytes = sample.dtype.itemsize * (np.prod(rest) or 1)
+        chunk_rows = max(1, (TARGET_CHUNK_KB * 1024) // row_bytes)
+        return h5.require_dataset(
+            name,
+            shape=(0, *rest),
+            maxshape=(None, *rest),
+            chunks=(chunk_rows, *rest),
+            dtype=sample.dtype,
+            **CODEC,
+        )
+
+    def _flush(name):
+        if not buffers[name]:
+            return
+        data = np.concatenate(buffers[name], axis=0)
+        dset = dsets[name]
+        n_rows = data.shape[0]
+        new_size = offsets[name] + n_rows
+        dset.resize((new_size, *true_shape[name]))
+        dset[offsets[name]:new_size, ...] = data
+        offsets[name] += n_rows
+        buffers[name].clear()
+
+    h5_path = os.path.join(args_ns.scratch, "total_data.h5")
+    total_rows = 0
+    with h5py.File(h5_path, "a", libver="latest") as h5:
+        # Metadata attrs for downstream code to identify the mode and grids.
+        # HDF5 datasets are named "cls" (outputs) and "params" to match
+        # the train_emulator.py expected format (f["cls"] / f["params"]).
+        h5.attrs["output_mode"] = args_ns.output_mode
+        if args_ns.output_mode == "cmb":
+            h5.attrs["ellmax"] = args_ns.ellmax
+            h5.attrs["cl_components"] = np.array(["TT", "EE", "BB", "TE"], dtype="S")
+        if z_grid is not None:
+            if "z_grid" in h5:
+                del h5["z_grid"]
+            h5.create_dataset("z_grid", data=np.asarray(z_grid))
+        if k_grid is not None:
+            if "k_grid" in h5:
+                del h5["k_grid"]
+            kdset = h5.create_dataset("k_grid", data=np.asarray(k_grid["k"]))
+            kdset.attrs["units"] = k_grid["units"]
+
+        for idx in tqdm(indices, desc="merge"):
+            npz_path = os.path.join(args_ns.scratch, f"data_{idx}.npz")
+            try:
+                with np.load(npz_path, mmap_mode="r") as z:
+                    if not dsets:
+                        for name in DATASETS:
+                            dsets[name] = _require_once(h5, name, z[name])
+                    skip = False
+                    for name in DATASETS:
+                        if (z[name].shape[1:] != true_shape[name]
+                                or z[name].dtype != true_dtype[name]):
+                            LOGGER.warning(
+                                "Skip %s: %s shape %s, dtype %s; expected (*,%s) %s",
+                                npz_path, name, z[name].shape, z[name].dtype,
+                                true_shape[name], true_dtype[name],
+                            )
+                            skip = True
+                            break
+                    if skip:
+                        continue
+                    for name in DATASETS:
+                        buffers[name].append(z[name].copy())
+                        if sum(b.shape[0] for b in buffers[name]) >= buffer_rows:
+                            _flush(name)
+                    total_rows += z["cls"].shape[0]
+            except Exception as e:
+                LOGGER.warning("Could not load %s: %s", npz_path, e)
+
+        for name in DATASETS:
+            _flush(name)
+
+    LOGGER.info("Merge complete → %s", h5_path)
+    LOGGER.info("Total training rows: %d", total_rows)

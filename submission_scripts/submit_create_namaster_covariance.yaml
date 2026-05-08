@@ -1,0 +1,17 @@
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: create_namaster_covariance.py
+
+# - name: compute_nmt_cw
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 43' --n_jobs=43 --mode=jobarray --function='main' --main_time=4 --main_n_cores_per_job=4 --main_memory=4096 --system=slurm --verbosity=debug --lmax_cw=2500 --lmax_noise=2502
+
+
+# - name: compute_nmt_cw_desi
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 8' --n_jobs=8 --mode=jobarray --function='main' --main_time=4 --main_n_cores_per_job=4 --main_memory=4096 --system=slurm --verbosity=debug --lmax_cw=2500 --lmax_noise=2502 --high_box --spectra_subset=cmb_lensing_act_cross_desi
+
+# - name: compute_nmt_cw_desi_kad
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 8' --n_jobs=8 --mode=jobarray --function='main' --main_time=4 --main_n_cores_per_job=4 --main_memory=4096 --system=slurm --verbosity=debug --lmax_cw=2500 --lmax_noise=2502 --high_box --spectra_subset=cmb_lensing_act_cross_desi
+
+- name: compute_nmt_cw_desi_isw
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 5' --n_jobs=5 --mode=jobarray --function='main' --main_time=4 --main_n_cores_per_job=4 --main_memory=4096 --system=slurm --verbosity=debug --lmax_cw=2500 --lmax_noise=2502 --high_box --spectra_subset=isw_act_desi

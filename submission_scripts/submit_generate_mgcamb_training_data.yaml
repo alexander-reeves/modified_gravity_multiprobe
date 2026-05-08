@@ -1,0 +1,22 @@
+# MGCAMB emulator training data submission — three layered esub blocks
+# (CMB Cls, H(z), P_lin). Same script, same LHC sizing; each block writes
+# to its own scratch directory and uses its own emulator config.
+#
+# Note: the script's selector is named --output_mode (not --mode) so it
+# does not collide with esub's own --mode=jobarray.
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: generate_mgcamb_training_data.py
+    - n_jobs: 1
+    - num_samps_per_index: 5
+    - n_gridpoints: 5  # = n_jobs * num_samps_per_index
+
+# - name: compute_emu_training_data_mgcamb_cmb
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=8 --merge_n_cores=20 --merge_memory=4096 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_cmb_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_cmb.yaml" --output_mode=cmb --ellmax=5500 --high_prec
+
+# - name: compute_emu_training_data_mgcamb_hz
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=4096 --mode=jobarray --function='main,merge' --main_time=2 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_hz_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_hz.yaml" --output_mode=hz
+
+- name: compute_emu_training_data_mgcamb_pklin
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=4096 --mode=jobarray --function='main,merge' --main_time=2 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_pklin_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_pklin.yaml" --output_mode=pklin

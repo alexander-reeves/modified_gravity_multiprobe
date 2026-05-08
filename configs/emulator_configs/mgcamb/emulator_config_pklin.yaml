@@ -1,0 +1,87 @@
+# MGCAMB emulator config — linear matter power spectrum P_lin(k, z)
+#
+# Default k–z grid follows the COSMOPOWER baseline
+# (Spurio Mancini et al. 2022): k log-spaced 420 modes ∈ [1e-5, 10] Mpc^-1,
+# z linear 100 points ∈ [0, 5]. CLI flags override.
+
+parameters:
+    - name: omega_cdm
+      camb_name: omch2
+      target: cosmology
+      min: 0.050
+      max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      camb_name: ombh2
+      target: cosmology
+      min: 0.01875
+      max: 0.02625
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: ln10As
+      camb_name: ln10As
+      target: initpower
+      min: 2.5
+      max: 3.5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: n_s
+      camb_name: ns
+      target: initpower
+      min: 0.8
+      max: 1.2
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      camb_name: H0
+      target: cosmology
+      min: 0.4
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu
+      camb_name: mnu
+      target: cosmology
+      min: 0.0
+      max: 0.8
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: mu0
+      camb_name: mu0
+      target: mg
+      min: -1.0
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: sigma0
+      camb_name: sigma0
+      target: mg
+      min: -1.0
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+mg_fixed:
+    MG_flag: 5
+    pure_MG_flag: 2
+
+k_grid:
+    k_min: 1.0e-5
+    k_max: 10.0
+    n_k: 420
+    spacing: log
+    units: Mpc-1   # alternative: h_Mpc-1
+
+z_grid:
+    z_min: 0.0
+    z_max: 5.0
+    n_z: 100
+    spacing: linear

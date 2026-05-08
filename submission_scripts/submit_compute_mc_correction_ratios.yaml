@@ -1,0 +1,13 @@
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: get_mc_correction.py
+
+# - name: compute_mc_correction
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 300' --n_jobs=300 --main_n_cores_per_job=2 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --verbosity=debug
+
+# - name: compute_mc_correction_act
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 400' --n_jobs=400 --main_n_cores_per_job=2 --mode=jobarray --function='merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --verbosity=debug --act_lensing --spectra_subset=cmb_lensing_act_cross
+
+- name: compute_mc_correction_act_desi
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 400' --n_jobs=400 --main_n_cores_per_job=8 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --verbosity=debug --act_lensing --spectra_subset=cmb_lensing_act_cross_desi

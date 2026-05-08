@@ -1,0 +1,7 @@
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: process_cmb_mask.py
+
+- name: process_cmb_mask
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=5 --mode=jobarray --function='main' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --nside=2048 --apodization_scale=1.0

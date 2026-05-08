@@ -1,0 +1,6 @@
+- parameters:
+    - scripts_dir: scripts
+    - executable1: compute_covariance_convergence.py
+
+- name: compute_covariance_convergence
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 200' --n_jobs=20 --num_samples=200 --main_n_cores_per_job=1 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch=/cluster/scratch/areeves --ufalcon_database=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/UFalcon_cls/ufalcon_spectra_noise=True_masking=True_num_reals=2000_apo1.0_nside2048fiducial_noisy_final_kk.hdf5 --name="fiducial_2048_setup"

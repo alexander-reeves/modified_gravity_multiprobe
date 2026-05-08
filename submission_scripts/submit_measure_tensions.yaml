@@ -1,0 +1,69 @@
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: measure_tensions.py
+
+# - name: compute_tensions_planck_18
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=0 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=planck_alone --chain_2=lss_alone --chain_12=planck_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_planck_2018_plus_lss.yaml
+
+# - name: compute_tensions_planck_18_wl
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=0 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=planck_alone --chain_2=wl_alone --chain_12=planck_plus_wl --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_planck_2018_plus_lss.yaml
+
+# - name: compute_tensions_act_wmap
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=act_wmap_alone --chain_2=lss_alone --chain_12=act_wmap_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_act_wmap_plus_lss.yaml
+
+# - name: compute_tensions_hillipop
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=hillipop_lollipop_alone --chain_2=lss_alone --chain_12=hillipop_lollipop_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_hillipop_lollipop_plus_lss.yaml
+
+# - name: compute_tensions_planck_18_bao
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=planck_plus_bao --chain_2=lss_alone --chain_12=planck_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_planck_2018_plus_lss_bao.yaml
+
+# - name: compute_tensions_act_wmap_bao
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=act_wmap_plus_bao --chain_2=lss_alone --chain_12=act_wmap_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_act_wmap_plus_lss_bao.yaml
+
+# - name: compute_tensions_hillipop_bao
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm --chain_1=hillipop_lollipop_plus_bao --chain_2=lss_alone --chain_12=hillipop_lollipop_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm/config_hillipop_lollipop_plus_lss_bao.yaml
+
+
+# # LCDM_mnu
+# - name: compute_tensions_planck_18_mnu
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm_mnu --chain_1=planck_alone --chain_2=lss_alone --chain_12=planck_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_planck_2018_plus_lss.yaml
+
+# - name: compute_tensions_act_wmap_mnu
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm_mnu --chain_1=act_wmap_alone --chain_2=lss_alone --chain_12=act_wmap_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_act_wmap_plus_lss.yaml
+
+# - name: compute_tensions_hillipop_mnu
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm_mnu --chain_1=hillipop_lollipop_alone --chain_2=lss_alone --chain_12=hillipop_lollipop_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_hillipop_lollipop_plus_lss.yaml
+
+# - name: compute_tensions_planck_18_bao_mnu
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=8 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm_mnu --chain_1=planck_plus_bao --chain_2=lss_alone --chain_12=planck_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_planck_2018_plus_lss.yaml
+
+- name: compute_tensions_act_wmap_bao_mnu
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm_mnu --chain_1=act_wmap_plus_bao --chain_2=lss_alone --chain_12=act_wmap_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_act_wmap_plus_lss.yaml
+
+# - name: compute_tensions_hillipop_bao_mnu
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/lcdm_mnu --chain_1=hillipop_lollipop_plus_bao --chain_2=lss_alone --chain_12=hillipop_lollipop_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_hillipop_lollipop_plus_lss.yaml
+
+
+# w0wa
+
+# - name: compute_tensions_planck_18_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=planck_alone --chain_2=lss_alone --chain_12=planck_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_planck_2018_plus_lss.yaml
+
+# - name: compute_tensions_act_wmap_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=act_wmap_alone --chain_2=lss_alone --chain_12=act_wmap_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_act_wmap_plus_lss.yaml
+
+# - name: compute_tensions_hillipop_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=8 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=hillipop_lollipop_alone --chain_2=lss_alone --chain_12=hillipop_lollipop_plus_lss --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_hillipop_lollipop_plus_lss.yaml
+
+# - name: compute_tensions_planck_18_bao_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=planck_plus_bao --chain_2=lss_alone --chain_12=planck_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_planck_2018_plus_lss.yaml
+
+# - name: compute_tensions_act_wmap_bao_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=2 --mode=jobarray --main_gpu=1 --function='main' --main_time=4 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=act_wmap_plus_bao --chain_2=lss_alone --chain_12=act_wmap_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_act_wmap_plus_lss.yaml
+
+# - name: compute_tensions_hillipop_bao_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=8 --mode=jobarray --main_gpu=1 --function='main' --main_time=24 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=hillipop_lollipop_plus_bao --chain_2=lss_alone --chain_12=hillipop_lollipop_plus_lss_bao --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_hillipop_lollipop_plus_lss.yaml
+
+# - name: compute_tensions_hillipop_bao_w0wa_nozbin2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=8 --mode=jobarray --main_gpu=1 --function='main' --main_time=24 --main_memory=4096 --system=slurm --chain_dir=/cluster/work/refregier/alexree/multiprobe_framework/chains/w0wa --chain_1=hillipop_lollipop_plus_bao --chain_2=lss_alone_nozbin2 --chain_12=hillipop_lollipop_plus_lss_bao_nozbin2 --config_joint_mcmc=/cluster/work/refregier/alexree/multiprobe_framework/configs/mcmc_configs/lcdm_mnu/config_hillipop_lollipop_plus_lss.yaml

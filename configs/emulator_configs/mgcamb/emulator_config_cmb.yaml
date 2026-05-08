@@ -1,0 +1,87 @@
+# MGCAMB emulator config — CMB primary Cls (TT/TE/EE, lensed scalar)
+#
+# `name`     — output / display name
+# `camb_name`— keyword passed to MGCAMB Python API. For standard cosmology
+#              fields these go to pars.set_cosmology(...) / InitPower.set_params(...);
+#              for MG fields these go to pars.set_mgparams(...).
+# `target`   — where the parameter is consumed: "cosmology", "initpower", or "mg".
+#              The script routes each sampled parameter accordingly.
+
+parameters:
+    - name: omega_cdm
+      camb_name: omch2
+      target: cosmology
+      min: 0.050
+      max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      camb_name: ombh2
+      target: cosmology
+      min: 0.01875
+      max: 0.02625
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: ln10As
+      camb_name: ln10As
+      target: initpower
+      min: 2.5
+      max: 3.5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: n_s
+      camb_name: ns
+      target: initpower
+      min: 0.8
+      max: 1.2
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      camb_name: H0
+      target: cosmology
+      min: 0.4
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: tau
+      camb_name: tau
+      target: cosmology
+      min: 0.01
+      max: 0.12
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu
+      camb_name: mnu
+      target: cosmology
+      min: 0.0
+      max: 0.8
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: mu0
+      camb_name: mu0
+      target: mg
+      min: -1.0
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: sigma0
+      camb_name: sigma0
+      target: mg
+      min: -1.0
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+# Non-sampled MG configuration applied to every grid point.
+# MG_flag=5, pure_MG_flag=2 → mu-Sigma parametrization.
+mg_fixed:
+    MG_flag: 5
+    pure_MG_flag: 2

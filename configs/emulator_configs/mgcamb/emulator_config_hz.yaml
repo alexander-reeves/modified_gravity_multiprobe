@@ -1,0 +1,65 @@
+# MGCAMB emulator config — H(z) on a user-specified z-grid
+#
+# H(z) only depends on the background expansion, so we sample only the
+# parameters that affect it. tau / As / ns are not relevant here.
+
+parameters:
+    - name: omega_cdm
+      camb_name: omch2
+      target: cosmology
+      min: 0.050
+      max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      camb_name: ombh2
+      target: cosmology
+      min: 0.01875
+      max: 0.02625
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      camb_name: H0
+      target: cosmology
+      min: 0.4
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu
+      camb_name: mnu
+      target: cosmology
+      min: 0.0
+      max: 0.8
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: mu0
+      camb_name: mu0
+      target: mg
+      min: -1.0
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: sigma0
+      camb_name: sigma0
+      target: mg
+      min: -1.0
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+mg_fixed:
+    MG_flag: 5
+    pure_MG_flag: 2
+
+# Default z-grid for the H(z) emulator; CLI flags
+# (--z_min/--z_max/--n_z/--z_spacing) override these.
+z_grid:
+    z_min: 0.0
+    z_max: 5.0
+    n_z: 100
+    spacing: linear

@@ -1,0 +1,184 @@
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: train_emulator.py
+
+# - name: train_emu_wl
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=wl_fiducial_2048_wider_prior --training_data_file=/cluster/scratch/areeves/wl_td_fiducial_2048_bugfix/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_lss_no_wl
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=lss_no_wl_fiducial_2048_wider_prior --training_data_file=/cluster/scratch/areeves/lss_no_wl_td_fiducial_2048_bugfix/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_cmb_lensing
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=kk_bugfix --training_data_file=/cluster/scratch/areeves/cmblens_td_high_prec_bugfix2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=7000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_cmb_lens.txt
+
+# - name: train_emu_cmb_tt_high_prec_alens
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40  --mode=jobarray --function=main --main_memory=2048 --main_time=24  --model_name=tt_high_prec_alens --training_data_file=/cluster/scratch/areeves/cmb_high_prec_td_alens/total_data.h5 --epochs=1000 --log_preprocess --ntrain=400000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_tt.txt
+
+# - name: train_emu_cmb_te_high_prec_alens
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --mode=jobarray --function=main --main_memory=2048 --main_time=24  --model_name=te_high_prec_alens --training_data_file=/cluster/scratch/areeves/cmb_high_prec_td_alens/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=400000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_te.txt --npca=512
+
+# - name: train_emu_cmb_ee_high_prec_alens
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --mode=jobarray --function=main --main_memory=2048 --main_time=24  --model_name=ee_high_prec_alens --training_data_file=/cluster/scratch/areeves/cmb_high_prec_td_alens/total_data.h5 --epochs=1000 --log_preprocess --ntrain=400000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_ee.txt
+
+# - name: train_emu_bao
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=bao --training_data_file=/cluster/scratch/areeves/bao_td/total_data.h5 --epochs=1000 --ntrain=400000 --verbosity=debug --system=slurm --train_bao
+
+#w0/wa
+
+# - name: train_emu_wl_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=wl_fiducial_w0wa --training_data_file=/cluster/scratch/areeves/wl_td_fiducial_2048_w0wa/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_lss_no_wl_w0wa_new
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=lss_no_wl_fiducial_2048_w0wa --training_data_file=/cluster/scratch/areeves/lss_no_wl_td_fiducial_2048_w0wa/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_cmb_lensing_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=kk_w0wa --training_data_file=/cluster/scratch/areeves/cmblens_td_high_prec_w0wa/total_data.h5 --epochs=1000 --log_preprocess --ntrain=7000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_cmb_lens.txt
+
+# - name: train_emu_cmb_tt_high_prec_alens_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40  --mode=jobarray --function=main --main_memory=4096 --main_time=4 --main_gpu=1 --main_gpu_memory=20000  --model_name=tt_high_prec_alensw0wa_act --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_highprec_converter/total_data.h5 --epochs=1000 --log_preprocess --ntrain=800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_tt.txt
+
+# - name: train_emu_cmb_te_high_prec_alens_w0wa_512_pca
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=80 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=te_high_prec_alensw0wa_act_6500 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_nothighprec/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=1200000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_te.txt --npca=512
+
+# - name: train_emu_cmb_te_high_prec_alens_w0wa_64_pca_new_astrain_rescale_lower_as
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_gpu_memory=20000 --main_n_cores_per_job=80 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=te_high_prec_alensw0wa_act_6500_64pca_rescale_loweras --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_highprec_converter/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=2200000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_te.txt --npca=64 --rescale_by_as --train_on_as
+
+# - name: train_emu_cmb_te_high_prec_alens_w0wa_sigma8
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=40 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=te_high_prec_alensw0wa_final --training_data_file=/cluster/scratch/areeves/cmb_high_prec_td_alens_w0wa_final/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_te.txt --npca=512
+
+# - name: train_emu_cmb_ee_high_prec_alens_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --main_gpu=1 --main_gpu_memory=20000 --model_name=ee_high_prec_alensw0wa_act --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell/total_data.h5 --epochs=1000 --log_preprocess --ntrain=800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_ee.txt
+
+# - name: train_emu_bao_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=bao_w0wa --training_data_file=/cluster/scratch/areeves/bao_tdw0wa/total_data.h5 --epochs=1000 --ntrain=400000 --verbosity=debug --system=slurm --train_bao
+
+# - name: train_emu_act_xcorr_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=act_desi_xcorr_fiducial_2048_w0wa_corr_mag_vary_12_04_2025 --training_data_file=/cluster/scratch/areeves/act_desi_xcorr_fiducial_2048_w0wa_corrected_withmag_binary_fixedmag_vary_mag/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_act_xcorr_isw_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=act_desi_xcorr_fiducial_2048_w0wa_corr_mag_vary_mag_isw --training_data_file=/cluster/scratch/areeves/act_desi_xcorr_isw_fiducial_2048_w0wa_corrected_withmag_binary_fixedmag_vary_mag_BL2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_desi_lrgs_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=desi_lrgs_fiducial_2048_w0wa --training_data_file=/cluster/scratch/areeves/desi_2048_w0wa/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_bao_w0wa_dr2aa2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=bao_w0wa_dr2_fixed_log_16_04_2025 --training_data_file=/cluster/scratch/areeves/bao_dr2_tdw0wa_fixed/total_data.h5 --epochs=1000 --ntrain=2000000 --verbosity=debug --system=slurm --train_bao --log_preprocess
+
+# supernovae emulator in w0/wa
+# - name: train_emu_sne_w0wa
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=sne_w0wa --training_data_file=/cluster/scratch/areeves/sne_td/total_data.h5 --epochs=1000 --ntrain=400000 --verbosity=debug --system=slurm --train_sne
+
+# theta_s -> h emulator (w0wa CPL: theta_s_100, omega_cdm, omega_b, w0, wa -> h)
+# - name: train_emu_theta_h
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=4 --main_gpu=1 --mode=jobarray --function=main --main_memory=2048 --main_time=2 --model_name=theta_h_w0wa --training_data_file=/cluster/scratch/areeves/theta_h_td/theta_h_data.h5 --epochs=1000 --ntrain=150000 --verbosity=debug --system=slurm --train_theta_h --filename_config_emu=/cluster/work/refregier/alexree/mi_project/configs/emu_config_theta_h.yaml --path_output=/cluster/work/refregier/alexree/mi_project/data/emu_models
+
+# theta star parameterization
+# - name: train_emu_cmb_ee_theta_star
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=30 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=ee_theta_star_new --training_data_file=/cluster/scratch/areeves/cmb_theta_star/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1200000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_ee.txt --train_on_as
+
+# - name: train_emu_cmb_tt_theta_star
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=30 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=tt_theta_star_new --training_data_file=/cluster/scratch/areeves/cmb_theta_star/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1200000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_tt.txt --train_on_as
+
+# - name: train_emu_cmb_te_theta_star
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=30 --mode=jobarray --function=main --main_memory=2048 --main_time=4  --model_name=te_theta_star_new --training_data_file=/cluster/scratch/areeves/cmb_theta_star/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=1200000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_te.txt --npca=512 --train_on_as
+
+
+# Train EDE emulators
+
+# - name: train_emu_cmb_lensing_ede_axiclass
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=kk_ede_axiclass --training_data_file=/cluster/scratch/areeves/cmblens_ede_axiclass2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=7000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_cmb_lens.txt
+
+# - name: train_emu_cmb_tt_high_prec_ede_axiclass
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40  --mode=jobarray --function=main --main_memory=8096 --main_time=4 --main_gpu=1 --main_gpu_memory=40000  --model_name=tt_high_prec_ede_axiclass --training_data_file=/cluster/scratch/areeves/cmb_ede_axiclass/total_data.h5 --epochs=1000 --log_preprocess --ntrain=800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_tt.txt
+
+# - name: aatrain_emu_cmb_te_high_prec_ede_asrescale_axiclass
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=60 --mode=jobarray --function=main --main_memory=8096 --main_time=4  --model_name=te_high_prec_ede_axiclass_as_rescale --training_data_file=/cluster/scratch/areeves/cmb_ede_axiclass/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=5800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_te.txt --npca=64 --rescale_by_as_tau --train_on_as --train_converter
+
+# - name: train_emu_cmb_te_high_prec_alens_ede_sigma8
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_gpu=1 --main_n_cores_per_job=60 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=8096 --main_time=4  --model_name=te_high_prec_alensede_final_more --training_data_file=/cluster/scratch/areeves/cmb_ede/total_data.h5 --epochs=1000 --pca_preprocess --ntrain=5800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_te.txt --npca=128
+
+# - name: train_emu_cmb_ee_high_prec_ede_nopca_axiclass
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --mode=jobarray --function=main --main_memory=8096 --main_time=4  --main_gpu=1 --main_gpu_memory=40000 --model_name=ee_high_prec_ede_axiclass --training_data_file=/cluster/scratch/areeves/cmb_ede_axiclass/total_data.h5 --epochs=1000 --log_preprocess --ntrain=800000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/high_ell_indices_ee.txt
+
+# - name: train_emu_act_xcorr_ede
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=act_desi_xcorr_fiducial_2048_ede_corr_mag_axiclassy --training_data_file=/cluster/scratch/areeves/act_desi_xcorr_fiducial_2048_w0wa_corrected_withmag_binary_fixedmag_vary_mag_ede_axiclass2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_act_xcorr_isw_ede
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=act_desi_xcorr_isw_fiducial_2048_ede_corr_mag_axiclassy --training_data_file=/cluster/scratch/areeves/act_desi_xcorr_with_isw_fiducial_2048_corrected_withmag_binary_fixedmag_vary_mag_ede_BL2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1500000 --verbosity=debug --system=slurm
+
+# - name: train_emu_bao_ede_dr2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=bao_ede_dr2_axiclass --training_data_file=/cluster/scratch/areeves/bao_dr2_tdede_axiclassy/total_data.h5 --epochs=1000 --ntrain=2000000 --verbosity=debug --system=slurm --train_bao --log_preprocess
+
+# - name: train_emu_sne_ede
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=sne_ede_new_axiclass --training_data_file=/cluster/scratch/areeves/sne_td_ede_axiclassy/total_data.h5 --epochs=1000 --ntrain=400000 --verbosity=debug --system=slurm --train_sne
+
+# - name: train_emu_wl_ede2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=wl_ede_axiclass --training_data_file=/cluster/scratch/areeves/wl_td_fiducial_2048_ede/total_data.h5 --epochs=1000 --ntrain=450000 --verbosity=debug --system=slurm
+
+# - name: train_emu_converter
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=2048  --model_name=converter_model_ede_axiclass --training_data_file=/cluster/scratch/areeves/converter_tdede_axiclassy/total_data.h5 --epochs=1000 --log_preprocess --ntrain=7000000 --verbosity=debug --system=slurm --train_converter_alone
+
+
+
+# ModRec
+
+# - name: train_emu_bao_modrec
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=bao_modrec_new --training_data_file=/cluster/scratch/areeves/bao_dr2_td_modrec2/total_data.h5 --epochs=1000 --ntrain=1000000 --verbosity=debug --system=slurm --train_bao
+
+# - name: train_emu_cmb_lensing_modrec
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=40000 --mode=jobarray --function=main --main_memory=2048  --model_name=kk_modrec --training_data_file=/cluster/scratch/areeves/cmblens_td_high_prec_w0wa_modrec2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=100000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_cmb_lens.txt
+
+# - name: train_emu_cmb_tt_modrec
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=tt_modrec --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_As_gaussian/total_data.h5 --epochs=1000 --log_preprocess --ntrain=400000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/tt_indices.txt
+
+# - name: train_emu_cmb_te_modrec
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=120 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=24  --model_name=te_modrec --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_As_gaussian/total_data.h5 --epochs=1000 --pca_preprocess --npca=512  --rescale_by_as --ntrain=3600000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/te_indices.txt
+
+# - name: train_emu_cmb_ee_modrec
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=ee_modrec --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_As_gaussian/total_data.h5 --epochs=1000 --log_preprocess --ntrain=400000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/ee_indices.txt
+
+# Wide-prior ModRec CMB emulators (2x Lynch+2018 Planck ModRec Gaussian covariances)
+# Train after compute_emu_training_modrec_data_cmb_wide_gaussian data generation completes
+
+# - name: train_emu_cmb_tt_modrec_wide_pca
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=tt_modrec_wide --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_wide_gaussian/total_data.h5 --epochs=1000 --ntrain=1500000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/tt_indices.txt --rescale_by_as --pca_preprocess --npca=512
+
+# - name: train_emu_cmb_te_modrec_wide2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=te_modrec_wide --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_wide_gaussian/total_data.h5 --epochs=1000 --pca_preprocess --npca=512 --rescale_by_as --ntrain=2000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/te_indices.txt
+
+# - name: train_emu_cmb_ee_modrec_wide
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=ee_modrec_wide --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_wide_gaussian/total_data.h5 --epochs=1000 --log_preprocess --ntrain=400000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/ee_indices.txt --rescale_by_as 
+
+# - name: train_emu_act_desi_modrec_v2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096  --model_name=act_desi_xcorr_isw_modrec_v2 --training_data_file=/cluster/scratch/areeves/act_desi_xcorr_isw_modrec_v2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=2000000 --verbosity=debug --system=slurm --pipeline_config /cluster/work/refregier/alexree/multiprobe_framework/configs/pipeline_configs/config_fiducial.yaml --spectra_key=cmb_lensing_act_cross_desi_isw
+
+# - name: train_converter_sigma8_to_As_modrec
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=10 --main_gpu=1  --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=converter_sigma8_to_As_modrec --training_data_file=/cluster/scratch/areeves/converter_sigma8_to_As_wide/total_data.h5 --epochs=1000 --ntrain=1000000 --verbosity=debug --system=slurm --train_converter_alone
+
+# ModRec v2 (4x Lynch+2018 sigmas, h->flat, w0/wa widened, m_nu widened)
+
+# - name: train_emu_bao_modrec_v2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=2048 --main_time=4 --model_name=bao_modrec_v2 --training_data_file=/cluster/scratch/areeves/bao_dr2_td_modrec_v2/total_data.h5 --epochs=1000 --ntrain=1000000 --verbosity=debug --system=slurm --train_bao
+
+# - name: train_emu_cmb_lensing_modrec_v2
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=40000 --mode=jobarray --function=main --main_memory=2048  --model_name=kk_modrec_v2 --training_data_file=/cluster/scratch/areeves/cmblens_td_high_prec_modrec_v2/total_data.h5 --epochs=1000 --log_preprocess --ntrain=100000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/indices_cmb_lens.txt
+
+# - name: train_emu_cmb_tt_modrec_v3
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=tt_modrec_v3 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_v3/total_data.h5 --epochs=1000 --ntrain=1500000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/tt_indices.txt --rescale_by_as --pca_preprocess --npca=512
+
+# - name: train_emu_cmb_te_modrec_v3
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=te_modrec_v3 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_v3/total_data.h5 --epochs=1000 --pca_preprocess --npca=512 --rescale_by_as --ntrain=2000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/te_indices.txt
+
+# - name: train_emu_cmb_ee_modrec_v3
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=ee_modrec_v3 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_v3/total_data.h5 --epochs=1000 --pca_preprocess --npca=512 --ntrain=1500000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/ee_indices.txt --rescale_by_as
+
+# v3: trained on tighter-range data (2x Lynch Gaussian sigmas, w0->[-2.5,0.3], wa->[-2.5,1.5])
+- name: train_emu_cmb_tt_modrec_v3
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=tt_modrec_v3 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_v3/total_data.h5 --epochs=1000 --ntrain=2000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/tt_indices.txt --rescale_by_as --pca_preprocess --npca=512
+
+- name: train_emu_cmb_te_modrec_v3
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=te_modrec_v3 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_v3/total_data.h5 --epochs=1000 --pca_preprocess --npca=512 --rescale_by_as --ntrain=2000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/te_indices.txt
+
+- name: train_emu_cmb_ee_modrec_v3
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4  --model_name=ee_modrec_v3 --training_data_file=/cluster/scratch/areeves/cmb_td_act_highell_modrec_v3/total_data.h5 --epochs=1000 --pca_preprocess --npca=512 --ntrain=2000000 --verbosity=debug --system=slurm --indices_file=/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/emulator_training_indices/mod_rec/ee_indices.txt --rescale_by_as

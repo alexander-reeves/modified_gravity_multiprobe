@@ -1,0 +1,7 @@
+- parameters:
+    - scripts_dir: scripts
+    - executable1: compute_desi_poisson_noise.py
+
+
+- name: compute_cls_desi_shot_noise2com
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=500 --main_n_cores_per_job=8 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --scratch=/cluster/scratch/areeves --extra_piece="desi_noise_reals_nopixwin_binary" --nside=2048 --spectra_subset=desi_lrg --largebox
