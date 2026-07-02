@@ -55,7 +55,8 @@ from multiprobe_framework import emulator, utils  # noqa: E402
 
 LOGGER = logger.get_logger(__name__)
 
-VALID_MODES = ("cmb", "hz", "pklin")
+VALID_MODES = ("cmb", "hz", "pklin", "chiz", "daz")
+CMB_COMPONENTS = ("TT", "EE", "BB", "TE")
 
 
 def setup(args):
@@ -87,6 +88,18 @@ def setup(args):
     # CMB-only
     parser.add_argument("--ellmax", type=int, default=5500)
     parser.add_argument("--high_prec", action="store_true")
+    parser.add_argument(
+        "--max_output_abs",
+        type=float,
+        default=1.0e20,
+        help="Reject samples with any |output| above this value.",
+    )
+    parser.add_argument(
+        "--cmb_ell_min_quality",
+        type=int,
+        default=2,
+        help="Start ell for CMB quality checks; ell=0,1 are zero by convention.",
+    )
 
     # H(z) and pklin grids — CLI overrides config
     parser.add_argument("--z_min", type=float, default=None)
@@ -234,6 +247,16 @@ def _compute_hz(pars, camb_mod, z_grid):
     return np.asarray(results.hubble_parameter(z_grid))
 
 
+def _compute_chiz(pars, camb_mod, z_grid):
+    results = camb_mod.get_results(pars)
+    return np.asarray(results.comoving_radial_distance(z_grid))  # Mpc
+
+
+def _compute_daz(pars, camb_mod, z_grid):
+    results = camb_mod.get_results(pars)
+    return np.asarray(results.angular_diameter_distance(z_grid))  # Mpc, D_A = chi/(1+z)
+
+
 def _compute_pklin(pars, camb_mod, z_grid, k_grid):
     hubble_units = (k_grid["units"] == "h_Mpc-1")
     pk_interp = camb_mod.get_matter_power_interpolator(
@@ -246,6 +269,35 @@ def _compute_pklin(pars, camb_mod, z_grid, k_grid):
     )
     pk = pk_interp.P(z_grid, k_grid["k"])  # shape (n_z, n_k)
     return np.asarray(pk).flatten()
+
+
+def _validate_output(out, output_mode, args):
+    """Reject numerically unstable but finite CAMB outputs before saving."""
+    arr = np.asarray(out)
+    if not np.all(np.isfinite(arr)):
+        return False, "non-finite values"
+    if np.any(np.abs(arr) > args.max_output_abs):
+        return False, f"|output| > {args.max_output_abs:g}"
+
+    if output_mode == "cmb":
+        n_components = len(CMB_COMPONENTS)
+        if arr.size % n_components != 0:
+            return False, f"CMB output length {arr.size} is not divisible by {n_components}"
+        cls = arr.reshape(arr.size // n_components, n_components)
+        ell_min = max(args.cmb_ell_min_quality, 0)
+        checked = cls[ell_min:]
+        if checked.size == 0:
+            return False, "empty CMB quality-check range"
+        # TT/EE/BB should be non-negative. TE is signed and is not checked here.
+        if np.any(checked[:, :3] < 0):
+            return False, "negative TT/EE/BB CMB power"
+        if np.any(checked[:, :3] == 0):
+            return False, "zero TT/EE/BB CMB power"
+    elif output_mode in {"hz", "chiz", "daz", "pklin"}:
+        if np.any(arr < 0):
+            return False, "negative output"
+
+    return True, None
 
 
 # ---------------------------------------------------------------------------
@@ -285,10 +337,24 @@ def main(indices, args):
                     out = _compute_cmb(pars, camb_mod, args_ns)
                 elif args_ns.output_mode == "hz":
                     out = _compute_hz(pars, camb_mod, z_grid)
+                elif args_ns.output_mode == "chiz":
+                    out = _compute_chiz(pars, camb_mod, z_grid)
+                elif args_ns.output_mode == "daz":
+                    out = _compute_daz(pars, camb_mod, z_grid)
                 elif args_ns.output_mode == "pklin":
                     out = _compute_pklin(pars, camb_mod, z_grid, k_grid)
                 else:
                     raise ValueError(f"Unknown output_mode {args_ns.output_mode}")
+                valid, reason = _validate_output(out, args_ns.output_mode, args_ns)
+                if not valid:
+                    LOGGER.warning(
+                        "Skipped sample %d (job %d): %s | params=%s",
+                        j, index, reason, theta_dict,
+                    )
+                    skipped.append(j)
+                    pbar.set_postfix({"ok": len(outputs_array),
+                                      "fail": len(bad), "skip": len(skipped)})
+                    continue
                 outputs_array.append(out)
                 params_array.append(params)
                 pbar.set_postfix({"ok": len(outputs_array),
@@ -306,9 +372,10 @@ def main(indices, args):
                     index, len(outputs_array), len(bad), len(skipped))
 
         outputs_array = np.array(outputs_array)
+        dtype = [(p["name"], float) for p in parameters]
         params_array = np.array(
-            params_array,
-            dtype=[(p["name"], float) for p in parameters],
+            [tuple(row) for row in params_array],
+            dtype=dtype,
         )
         np.savez(
             os.path.join(args_ns.scratch, f"data_{index}.npz"),
@@ -373,6 +440,10 @@ def merge(indices, args, *, buffer_rows: int = 1_000) -> None:
         if args_ns.output_mode == "cmb":
             h5.attrs["ellmax"] = args_ns.ellmax
             h5.attrs["cl_components"] = np.array(["TT", "EE", "BB", "TE"], dtype="S")
+        if args_ns.output_mode == "chiz":
+            h5.attrs["chi_units"] = "Mpc"
+        if args_ns.output_mode == "daz":
+            h5.attrs["da_units"] = "Mpc"
         if z_grid is not None:
             if "z_grid" in h5:
                 del h5["z_grid"]

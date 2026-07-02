@@ -1,0 +1,48 @@
+# MGCAMB emulator config — comoving radial distance chi(z) on a user-specified z-grid
+#
+# chi(z) = int_0^z c dz'/H(z') is a pure *background* quantity. In the DES mu-Sigma
+# parametrization mu0/sigma0 are perturbation-only and do not affect H(z) or chi(z),
+# so they are NOT sampled here and no mg_fixed block is set (=> set_mgparams is skipped
+# and the background is standard GR/LCDM, identical for any mu0/sigma0).
+# Only the parameters that affect the background expansion are sampled.
+
+parameters:
+    - name: omega_cdm
+      camb_name: omch2
+      target: cosmology
+      min: 0.050
+      max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      camb_name: ombh2
+      target: cosmology
+      min: 0.01875
+      max: 0.02625
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      camb_name: H0
+      target: cosmology
+      min: 0.4
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu
+      camb_name: mnu
+      target: cosmology
+      min: 0.0
+      max: 0.8
+      distribution: flat
+      distribution_kwargs: {}
+
+# Default z-grid for the chi(z) emulator; CLI flags
+# (--z_min/--z_max/--n_z/--z_spacing) override these.
+z_grid:
+    z_min: 0.0
+    z_max: 5.0
+    n_z: 100
+    spacing: linear

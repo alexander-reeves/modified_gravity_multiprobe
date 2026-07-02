@@ -4,21 +4,21 @@
     - executable1: train_emulator.py
 
 # MGCAMB CMB emulators (mu-Sigma parametrization, lensed scalar TT/EE/TE/BB)
-# Training data: /cluster/scratch/areeves/mgcamb_cmb_td/total_data.h5
+# Training data: /cluster/scratch/areeves/mgcamb_cmb_td_filtered/total_data.h5
 # HDF5 layout: f["cls"] shape (N, n_ell_flat), f["params"] structured array
 # Parameters: omega_cdm, omega_b, ln10As, n_s, h, tau, m_nu, mu0, sigma0
 
-# TT — log preprocessing, PCA 512 components
+# TT — select TT only, drop ell=0/1, log preprocessing, PCA 512 components
 - name: train_emu_cmb_tt_mgcamb
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=8 --model_name=tt_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_cmb_td/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --main_memory=8192 --mode=jobarray --function=main --main_time=8 --model_name=tt_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_cmb_td_filtered/total_data.h5 --cmb_component=tt --cmb_ell_min=2 --max_output_abs=1e10 --epochs=1000 --log_preprocess --pca_preprocess --npca=512 --ntrain=1000000 --verbosity=debug --system=slurm
 
-# TE — PCA 512 components (signed, can be negative — log not appropriate)
+# TE — select TE only, drop ell=0/1, PCA 512 components (signed; no log)
 - name: train_emu_cmb_te_mgcamb
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=8 --model_name=te_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_cmb_td/total_data.h5 --epochs=1000 --pca_preprocess --npca=512 --ntrain=1000000 --verbosity=debug --system=slurm
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --main_memory=8192 --mode=jobarray --function=main --main_time=8 --model_name=te_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_cmb_td_filtered/total_data.h5 --cmb_component=te --cmb_ell_min=2 --max_output_abs=1e10 --epochs=1000 --pca_preprocess --npca=512 --ntrain=1000000 --verbosity=debug --system=slurm
 
-# EE — log preprocessing, PCA 512 components
+# EE — select EE only, drop ell=0/1, log preprocessing, PCA 512 components
 - name: train_emu_cmb_ee_mgcamb
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=8 --model_name=ee_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_cmb_td/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_gpu=1 --main_gpu_memory=20000 --main_memory=8192 --mode=jobarray --function=main --main_time=8 --model_name=ee_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_cmb_td_filtered/total_data.h5 --cmb_component=ee --cmb_ell_min=2 --max_output_abs=1e10 --epochs=1000 --log_preprocess --pca_preprocess --npca=512 --ntrain=1000000 --verbosity=debug --system=slurm
 
 # MGCAMB H(z) emulator
 # Training data: /cluster/scratch/areeves/mgcamb_hz_td/total_data.h5
@@ -27,8 +27,8 @@
 # z-grid stored in f["z_grid"] (100 linear points in [0, 5])
 # No log-preprocessing: H(z) is strictly positive and smooth
 
-- name: train_emu_hz_mgcamb
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=4096 --main_time=4 --model_name=hz_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_hz_td/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm
+# - name: train_emu_hz_mgcamb
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=4096 --main_time=4 --model_name=hz_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_hz_td/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm
 
 # MGCAMB P_lin(k, z) emulator
 # Training data: /cluster/scratch/areeves/mgcamb_pklin_td/total_data.h5
@@ -38,5 +38,24 @@
 # z-grid in f["z_grid"] (100 linear points in [0, 5])
 # Log-preprocessing appropriate: P_lin > 0 and spans many orders of magnitude
 
-- name: train_emu_pklin_mgcamb
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_memory=4096 --main_time=4 --model_name=pklin_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_pklin_td/total_data.h5 --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm
+# - name: train_emu_pklin_mgcamb
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=60 --main_memory=8096 --main_gpu=1 --main_gpu_memory=20000 --mode=jobarray --function=main --main_time=8 --model_name=pklin_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_pklin_td/total_data.h5 --max_output_abs=1e20 --epochs=1000 --log_preprocess --pca_preprocess --npca=512 --ntrain=300000 --verbosity=debug --system=slurm
+
+# MGCAMB comoving radial distance chi(z) emulator
+# Training data: /cluster/scratch/areeves/mgcamb_chiz_td/total_data.h5
+# HDF5 layout: f["cls"] shape (N, 100), f["params"] structured array
+# Parameters: omega_cdm, omega_b, h, m_nu  (background distance => NO mu0/sigma0; 4-dim input)
+# z-grid in f["z_grid"] (100 linear points in [0, 5])
+# The z=0 point is chi(0)=0 exactly, which breaks log-preprocessing (log 0) and is a
+# zero-variance column. It is dropped via --indices_file (columns 1..99), so the emulator
+# outputs 99 values for z_grid[1:]; downstream prepends the analytic chi(0)=0.
+# - name: train_emu_chiz_mgcamb
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=4096 --main_time=4 --model_name=chiz_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_chiz_td/total_data.h5 --indices_file=/cluster/scratch/areeves/mgcamb_dist_drop_z0_indices.txt --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm
+
+# MGCAMB angular diameter distance D_A(z) emulator
+# Training data: /cluster/scratch/areeves/mgcamb_daz_td/total_data.h5
+# Same layout/params/grid as chiz (4-dim input: omega_cdm, omega_b, h, m_nu).
+# z=0 point is D_A(0)=0 exactly; dropped via the shared --indices_file (columns 1..99);
+# emulator outputs 99 values for z_grid[1:]; downstream prepends the analytic D_A(0)=0.
+# - name: train_emu_daz_mgcamb
+#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=40 --main_gpu=1 --main_gpu_memory=10000 --mode=jobarray --function=main --main_memory=4096 --main_time=4 --model_name=daz_mgcamb --training_data_file=/cluster/scratch/areeves/mgcamb_daz_td/total_data.h5 --indices_file=/cluster/scratch/areeves/mgcamb_dist_drop_z0_indices.txt --epochs=1000 --log_preprocess --ntrain=1000000 --verbosity=debug --system=slurm

@@ -43,7 +43,6 @@ dependencies = [
     "hdf5plugin         >= 4",
     "cosmo-torrent      >= 0.2",
     "upanda",
-    "multiprobe_framework",
     "UFalcon",
 ]
 

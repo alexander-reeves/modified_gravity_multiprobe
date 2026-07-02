@@ -52,9 +52,13 @@ parameters:
       distribution: flat
       distribution_kwargs: {}
 
+# DES mu-Sigma parametrization (validated route; see MG_PARAMETRIZATION_NOTES.md).
+# NB: H(z) is background-only, so mu0/sigma0 do not affect it (kept here only for
+# parameter-vector parity with the perturbation emulators).
 mg_fixed:
-    MG_flag: 5
+    MG_flag: 1
     pure_MG_flag: 2
+    musigma_par: 1   # DES time-template; explicit (matches set_mgparams default)
 
 # Default z-grid for the H(z) emulator; CLI flags
 # (--z_min/--z_max/--n_z/--z_spacing) override these.

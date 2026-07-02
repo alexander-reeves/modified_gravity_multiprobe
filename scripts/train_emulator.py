@@ -14,6 +14,93 @@ from UPanda import integrated_model
 from multiprobe_framework import emulator, utils
 
 LOGGER = logger.get_logger(__name__)
+CMB_COMPONENTS = ("TT", "EE", "BB", "TE")
+
+
+def _decode_h5_attr(value):
+    if isinstance(value, bytes):
+        return value.decode()
+    return value
+
+
+def _cmb_component_indices(h5_file, component, ell_min):
+    """Return flattened CMB columns for one component from ell_min onward."""
+    components = h5_file.attrs.get("cl_components", CMB_COMPONENTS)
+    components = tuple(str(_decode_h5_attr(component_name)) for component_name in components)
+    component = component.upper()
+    if component not in components:
+        raise ValueError(
+            f"CMB component {component!r} not found in file components {components}"
+        )
+
+    n_components = len(components)
+    n_cols = h5_file["cls"].shape[1]
+    if n_cols % n_components != 0:
+        raise ValueError(
+            f"CMB cls column count {n_cols} is not divisible by {n_components} components"
+        )
+
+    n_ell = n_cols // n_components
+    start_ell = max(int(ell_min), 0)
+    if start_ell >= n_ell:
+        raise ValueError(f"cmb_ell_min={ell_min} leaves no CMB columns")
+
+    component_index = components.index(component)
+    return component_index + n_components * np.arange(start_ell, n_ell)
+
+
+def _read_cls_training_data(h5_file, ntrain, args, indices_train):
+    if args.cmb_component is not None:
+        if indices_train is not None:
+            raise ValueError("Use either --cmb_component or --indices_file, not both")
+        indices = _cmb_component_indices(h5_file, args.cmb_component, args.cmb_ell_min)
+        LOGGER.info(
+            "Using CMB component %s with ell >= %d: %d columns",
+            args.cmb_component.upper(),
+            args.cmb_ell_min,
+            len(indices),
+        )
+        return h5_file["cls"][:ntrain, indices]
+
+    if indices_train is not None:
+        return h5_file["cls"][:ntrain, indices_train]
+    return h5_file["cls"][:ntrain, :]
+
+
+def _filter_training_rows(y_train, x_train, args):
+    y_train = np.asarray(y_train)
+    if y_train.ndim == 1:
+        y_train = y_train.reshape(-1, 1)
+
+    finite_mask = np.all(np.isfinite(y_train), axis=1)
+    nonzero_mask = np.any(y_train != 0, axis=1)
+    max_abs_mask = np.max(np.abs(y_train), axis=1) <= args.max_output_abs
+    mask = finite_mask & nonzero_mask & max_abs_mask
+
+    if args.log_preprocess or args.require_positive_outputs:
+        positive_mask = np.all(y_train > 0, axis=1)
+        mask &= positive_mask
+    else:
+        positive_mask = None
+
+    removed = y_train.shape[0] - int(np.sum(mask))
+    if removed:
+        LOGGER.warning(
+            "Removing %d bad rows before training "
+            "(non-finite=%d, all-zero=%d, |y|>%g=%d%s)",
+            removed,
+            int(np.sum(~finite_mask)),
+            int(np.sum(~nonzero_mask)),
+            args.max_output_abs,
+            int(np.sum(~max_abs_mask)),
+            (
+                f", non-positive={int(np.sum(~positive_mask))}"
+                if positive_mask is not None
+                else ""
+            ),
+        )
+
+    return y_train[mask], x_train[mask]
 
 
 def setup(args):
@@ -59,6 +146,34 @@ def setup(args):
     parser.add_argument("--train_converter", default=False, action="store_true")
     parser.add_argument("--train_on_as", default=False, action="store_true")
     parser.add_argument("--indices_file", type=str, required=False, default=None)
+    parser.add_argument(
+        "--cmb_component",
+        type=str,
+        required=False,
+        default=None,
+        choices=("tt", "ee", "bb", "te", "TT", "EE", "BB", "TE"),
+        help="For flattened CMB training data, train only this component.",
+    )
+    parser.add_argument(
+        "--cmb_ell_min",
+        type=int,
+        required=False,
+        default=2,
+        help="Minimum ell to keep when --cmb_component is used.",
+    )
+    parser.add_argument(
+        "--max_output_abs",
+        type=float,
+        required=False,
+        default=1.0e20,
+        help="Drop rows containing |output| above this value.",
+    )
+    parser.add_argument(
+        "--require_positive_outputs",
+        default=False,
+        action="store_true",
+        help="Drop rows with any non-positive output; automatically applied for --log_preprocess.",
+    )
     parser.add_argument(
         "--converter_model_name", type=str, required=False, default=None
     )
@@ -203,48 +318,9 @@ def main(indices, args):
                     y_train = f["converter_dv"][:ntrain]
 
                 else:
-                    if indices_train is not None:
-                        y_train = f["cls"][:ntrain, indices_train]
-                    else:
-                        y_train = f["cls"][:ntrain, :]
+                    y_train = _read_cls_training_data(f, ntrain, args, indices_train)
 
-        y_train, x_train = emulator.remove_nan_rows(y_train, x_train)
-
-        # remove any 0s in the data
-        y_train, x_train = emulator.remove_zero_rows(y_train, x_train)
-
-        # Ensure arrays are synchronized after filtering
-        if y_train.shape[0] != x_train.shape[0]:
-            LOGGER.warning(f"Array size mismatch after cleaning: y_train={y_train.shape[0]}, x_train={x_train.shape[0]}")
-            LOGGER.warning("Re-filtering with combined mask...")
-            # Reload and filter properly with a single mask
-            with h5py.File(training_data_file, "r") as f:
-                if args.train_theta_h:
-                    x_train = np.column_stack([f[f"params/{name}"][:ntrain] for name in theta_h_param_names])
-                    y_train = f["h"][:ntrain].reshape(-1, 1)
-                else:
-                    x_train = f["params"][:ntrain]
-                    if args.train_bao:
-                        y_train = f["bao_dv"][:ntrain]
-                    elif args.train_sne:
-                        y_train = f["sn_dv"][:ntrain]
-                    elif args.train_converter_alone:
-                        y_train = f["converter_dv"][:ntrain]
-                    else:
-                        if indices_train is not None:
-                            y_train = f["cls"][:ntrain, indices_train]
-                        else:
-                            y_train = f["cls"][:ntrain, :]
-            
-            # Create combined mask: no NaNs in y_train AND no zeros in any row of y_train
-            y_train = np.asarray(y_train)
-            mask_nan = ~np.any(np.isnan(y_train), axis=1)
-            mask_zero = ~np.all(y_train == 0, axis=1)
-            combined_mask = mask_nan & mask_zero
-            
-            y_train = y_train[combined_mask]
-            x_train = x_train[combined_mask]
-            LOGGER.info(f"After re-filtering: y_train={y_train.shape[0]}, x_train={x_train.shape[0]}")
+        y_train, x_train = _filter_training_rows(y_train, x_train, args)
 
         LOGGER.info(f"number of training samples after cleaning: {x_train.shape[0]}")
 
@@ -260,9 +336,7 @@ def main(indices, args):
         #     param_names = list(param_names) + ["sigma8"]
         # convert back to regular numpy array (skip for theta_h - already regular)
         if not args.train_theta_h:
-            x_train = x_train.view((x_train.dtype[0], len(x_train.dtype.names))).reshape(
-                x_train.shape + (-1,)
-            )[:, :, 0]
+            x_train = np.column_stack([x_train[name] for name in param_names])
 
         LOGGER.info(f"x_train shape: {x_train.shape}")
 

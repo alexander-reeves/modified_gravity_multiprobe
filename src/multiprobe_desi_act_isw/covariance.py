@@ -1,4 +1,4 @@
-from multiprobe_framework import process_data, theory_code, utils
+from multiprobe_framework_desi_act_isw import process_data, theory_code, utils
 
 import healpy as hp
 import numpy as np

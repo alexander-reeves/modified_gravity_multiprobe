@@ -12,3 +12,6 @@ build/
 *.out
 *.err
 .DS_Store
+
+esub_logs/
+saved_models/
