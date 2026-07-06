@@ -1,0 +1,15 @@
+# Regenerable emcee output — the notebook writes this on each run, not needed in git
+chain_*.npy
+
+# Local scratch / job artifacts (repo-root .gitignore also covers most of these)
+_*.py
+_*.sh
+_*.out
+_*.err
+__pycache__/
+.ipynb_checkpoints/
+
+# NOTE: bandpower_windows.npz IS tracked on purpose — it is the cached NaMaster
+# bandpower-window operator the notebook loads at runtime (regenerating it needs
+# pymaster + the ACT/DESI NaMaster workspaces). Remove it here if you'd rather not
+# ship it and regenerate on the cluster instead.
