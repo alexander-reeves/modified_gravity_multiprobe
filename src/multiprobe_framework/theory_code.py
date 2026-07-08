@@ -9,7 +9,7 @@ output Cls with a NamAster workspace parameter that is included in the function
 (if None means no binning applied and recover exact full-sky Cls).
 """
 
-from multiprobe_desi_act_isw import theory_utils, utils
+from multiprobe_framework import theory_utils, utils
 
 import numpy as np
 from classy import Class

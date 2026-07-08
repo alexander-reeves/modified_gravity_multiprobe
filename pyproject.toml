@@ -1,7 +1,7 @@
 # Project meta information
 
 [project]
-name = "multiprobe_desi_act_isw"
+name = "multiprobe_framework"
 version = "0.1.0"
 authors = [
     {name = "Alexander Reeves", email = "areeves@phys.ethz.ch"},
@@ -70,7 +70,7 @@ dev = [
 ]
 
 [project.urls]
-Source = "https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/multiprobe_desi_act_isw"
+Source = "https://cosmo-gitlab.phys.ethz.ch/alexander.reeves/multiprobe_framework"
 
 
 # Git-sourced dependencies (not on PyPI)

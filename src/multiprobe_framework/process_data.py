@@ -1,4 +1,4 @@
-from multiprobe_desi_act_isw import utils
+from multiprobe_framework import utils
 
 import healpy as hp
 import numpy as np
