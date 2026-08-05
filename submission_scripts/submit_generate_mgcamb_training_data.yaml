@@ -1,31 +1,70 @@
 # MGCAMB emulator training data submission — esub blocks, one per output_mode
 # (CMB Cls, H(z), chi(z) comoving, D_A(z) angular diameter, P_lin). Same script,
-# same LHC sizing; each block writes to its own scratch dir and uses its own config.
+# each block writes to its own scratch dir and uses its own config.
 #
-# Active run: CMB only, 1,000,000 LHC points split across 500 jobs
-# (2000 samples/job). Other modes are left commented (enable as needed).
+# Model (all five configs, see configs/emulator_configs/mgcamb/MG_PARAMETRIZATION_NOTES.md):
+#   DES mu-Sigma (MG_flag=5, muSigma_flag=1, pure_MG_flag=2, musigma_par=1)
+#   on a CPL background (DE_model=2, MGDE_pert=true), sampling mu0, sigma0, w0, wa.
+#   MGDE_pert=true is REQUIRED: with w /= -1 and MGDE_pert=false MGCAMB allocates DE
+#   perturbation equations it never initialises -> heap corruption -> hard job abort.
+#
+# Sizing is derived from a measured benchmark on a 4-core compute node
+# (slurm job 9543560, prior-box average, steady state):
+#   background (hz/chiz/daz)  0.02 s/sample
+#   pklin                     2.63 s/sample
+#   cmb (lmax5500, high_prec) 18.30 s/sample
+# Expect ~17% of draws removed by the w0+wa<0 guard and a further ~30% CAMB failures
+# in the perturbation modes, i.e. roughly 0.58 usable samples per draw.
 #
 # Note: the script's selector is named --output_mode (not --mode) so it
 # does not collide with esub's own --mode=jobarray.
 
 - parameters:
     - scripts_dir: scripts
-    - executable1: generate_mgcamb_training_data.py
-    - n_jobs: 500
-    - num_samps_per_index: 2000
-    - n_gridpoints: 1000000  # = n_jobs * num_samps_per_index
+    - config_dir: /cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb
+    - n_gridpoints: 1000000
 
-# - name: compute_emu_training_data_mgcamb_hz
-#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=8192 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_hz_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_hz.yaml" --output_mode=hz
+# --- background modes: 0.02 s/sample, so 20k samples/job is ~7 min -------------------
+# 50 jobs x 20000 = 1e6. 500 jobs would be ~40 s each, pure scheduler overhead.
 
+- name: compute_emu_training_data_mgcamb_hz
+  cmd: esub $[scripts_dir]/generate_mgcamb_training_data.py --tasks='0 > 50' --n_jobs=50 --n_gridpoints=$[n_gridpoints] --num_samps_per_index=20000 --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=16384 --mode=jobarray --function='main,merge' --main_time=1 --main_memory=8192 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_hz_td_w0wa" --filename_config_emu="$[config_dir]/emulator_config_hz.yaml" --output_mode=hz
+
+# chiz / daz are configured and smoke-tested but not part of the current relaunch
+# (requested modes: cmb, pklin, hz). Uncomment to include them.
+#
+# - name: compute_emu_training_data_mgcamb_chiz
+#   cmd: esub $[scripts_dir]/generate_mgcamb_training_data.py --tasks='0 > 50' --n_jobs=50 --n_gridpoints=$[n_gridpoints] --num_samps_per_index=20000 --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=16384 --mode=jobarray --function='main,merge' --main_time=1 --main_memory=8192 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_chiz_td_w0wa" --filename_config_emu="$[config_dir]/emulator_config_chiz.yaml" --output_mode=chiz
+#
 # - name: compute_emu_training_data_mgcamb_daz
-#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=8192 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_daz_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_daz.yaml" --output_mode=daz
+#   cmd: esub $[scripts_dir]/generate_mgcamb_training_data.py --tasks='0 > 50' --n_jobs=50 --n_gridpoints=$[n_gridpoints] --num_samps_per_index=20000 --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=16384 --mode=jobarray --function='main,merge' --main_time=1 --main_memory=8192 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_daz_td_w0wa" --filename_config_emu="$[config_dir]/emulator_config_daz.yaml" --output_mode=daz
+
+# --- pklin: 2.63 s/sample -> 2000/job = 1.5 h, comfortably inside 4 h ----------------
+# Output is large: 150 z x 420 k x 8 B = 504 kB/sample, so ~1 GB per job .npz and
+# ~500 GB over 1e6 samples before Zstd. main_memory raised accordingly.
+
+- name: compute_emu_training_data_mgcamb_pklin
+  cmd: esub $[scripts_dir]/generate_mgcamb_training_data.py --tasks='0 > 500' --n_jobs=500 --n_gridpoints=$[n_gridpoints] --num_samps_per_index=2000 --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=32768 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=16384 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_pklin_td_w0wa" --filename_config_emu="$[config_dir]/emulator_config_pklin.yaml" --output_mode=pklin
+
+# --- cmb: 18.3 s/sample. 2000/job would be 10.2 h, past the old 4 h main_time -------
+# 1000 jobs x 1000 samples = 1e6, ~5.1 h/job at main_time=8 (57% margin).
 
 - name: compute_emu_training_data_mgcamb_cmb
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=8 --merge_n_cores=20 --merge_memory=8192 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_cmb_td_filtered" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_cmb.yaml" --output_mode=cmb --ellmax=5500 --high_prec --max_output_abs=1e10 --cmb_ell_min_quality=2
+  cmd: esub $[scripts_dir]/generate_mgcamb_training_data.py --tasks='0 > 1000' --n_jobs=1000 --n_gridpoints=$[n_gridpoints] --num_samps_per_index=1000 --main_n_cores_per_job=8 --merge_n_cores=20 --merge_memory=32768 --mode=jobarray --function='main,merge' --main_time=8 --main_memory=8192 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_cmb_td_w0wa" --filename_config_emu="$[config_dir]/emulator_config_cmb.yaml" --output_mode=cmb --ellmax=5500 --high_prec --max_output_abs=1e10 --cmb_ell_min_quality=2
 
-# - name: compute_emu_training_data_mgcamb_chiz
-#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=8192 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_chiz_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_chiz.yaml" --output_mode=chiz
+# --- pklin TOP-UP near the w0+wa = 0 boundary (2026-08-05) --------------------------
+# Fixes the training-density deficit diagnosed on the first pklin emulator: its error at
+# z=0 rises from 0.42% (w0+wa < -2) to 1.28% (w0+wa -> 0) while the PCA-512 floor stays
+# flat at ~0.10-0.16%, i.e. the network is starved at the boundary, not truncation-limited.
+# See configs/emulator_configs/mgcamb/emulator_config_pklin_topup.yaml for the full
+# argument and the sizing arithmetic.
+#
+# --lhc_seed=1337 is REQUIRED, not cosmetic: the default 42 over the same prior box
+# redraws the identical hypercube, so this run would re-select existing samples instead
+# of adding new ones.
+#
+# 2.7e6 draws x ~5.6% usable-in-shell ~= 150k new samples. 300 jobs x 9000 draws means
+# ~500 accepted/job at 2.63 s = ~22 min, comfortably inside main_time=2.
 
-# - name: compute_emu_training_data_mgcamb_pklin
-#   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 500' --n_jobs=$[n_jobs] --n_gridpoints=$[n_gridpoints] --num_samps_per_index=$[num_samps_per_index] --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=8192 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_pklin_td" --filename_config_emu="/cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/mgcamb/emulator_config_pklin.yaml" --output_mode=pklin
+- name: compute_emu_training_data_mgcamb_pklin_topup
+  cmd: esub $[scripts_dir]/generate_mgcamb_training_data.py --tasks='0 > 300' --n_jobs=300 --n_gridpoints=2700000 --num_samps_per_index=9000 --lhc_seed=1337 --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=32768 --mode=jobarray --function='main,merge' --main_time=2 --main_memory=8192 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/mgcamb_pklin_td_w0wa_topup" --filename_config_emu="$[config_dir]/emulator_config_pklin_topup.yaml" --output_mode=pklin

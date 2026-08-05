@@ -1,0 +1,31 @@
+# CLASS P_lin training data — pure GR + w0-wa (CPL). Separate from the MGCAMB pipeline.
+#
+# Emulator inputs : A_s_1e9, Omega_m, Omega_b, h, n_s, m_nu, w0, wa, a   (a = 1/(1+z))
+# Emulator output : P_lin(k) in (Mpc/h)^3 on 512 log-spaced k in h/Mpc, 1e-5 -> 1.0
+#                   (CosmoPower-style; a trained CP model carries this as its .modes)
+#
+# `a` is a sampled input rather than an output axis, so one row = one cosmology at one
+# scale factor -- matching how the CPJ hook calls the emulator (once per z_eff).
+#
+# Prior cuts applied before CLASS runs (see the config):
+#   w0 + wa < 0                        keeps 77.3%
+#   0.0075 < Omega_b*h^2 < 0.0328      keeps 77.5%  (CLASS BBN table range for Y_He)
+#   combined                           ~59.9%, so 1e6 draws -> ~600k usable samples
+#
+# Sizing from the measured compute-node rate: 0.24 s/sample (slurm 9606479_3 did a
+# 2000-sample slice in 8 min on 4 cores), so 2000 samples/job is ~8 min against
+# main_time=4 -- enormous margin. Do NOT size from a login-node timing: contention there
+# inflated the same measurement to 8.61 s/sample, a factor of ~36.
+# Output is small: 512 floats x 8 B = 4 kB/sample, ~2.5 GB for 600k samples.
+# Measured yield 61.2% per slice, matching the 59.9% predicted from the two prior cuts.
+#
+# Trains the same way as the MGCAMB emulators: same esub main/merge structure, same
+# HDF5 layout (datasets "cls" and "params", plus a "k_grid" dataset and unit attrs).
+
+- parameters:
+    - scripts_dir: scripts
+    - config_dir: /cluster/work/refregier/alexree/multiprobe_desi_act_isw/configs/emulator_configs/class_w0wa
+    - n_gridpoints: 1000000
+
+- name: compute_emu_training_data_class_pklin_gr_w0wa
+  cmd: esub $[scripts_dir]/generate_class_pklin_training_data.py --tasks='0 > 500' --n_jobs=500 --n_gridpoints=$[n_gridpoints] --num_samps_per_index=2000 --main_n_cores_per_job=4 --merge_n_cores=20 --merge_memory=16384 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=8192 --system=slurm --verbosity=debug --scratch="/cluster/scratch/areeves/class_pklin_gr_w0wa_td" --filename_config_emu="$[config_dir]/emulator_config_pklin_gr_w0wa.yaml"

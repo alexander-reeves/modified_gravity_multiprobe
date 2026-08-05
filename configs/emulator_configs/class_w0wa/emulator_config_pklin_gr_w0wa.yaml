@@ -1,0 +1,126 @@
+# CLASS emulator config — linear matter power spectrum P_lin(k) in pure GR + w0-wa CPL.
+#
+# Deliberately NOT a modified-gravity config: there is no mu-Sigma block anywhere here,
+# and CLASS is run in its standard GR mode. The only extension beyond LCDM is the CPL
+# dark-energy equation of state w(a) = w0 + (1 - a) wa.
+#
+# Emulator input vector (this order is the order CosmoPower will see):
+#     A_s_1e9, Omega_m, Omega_b, h, n_s, m_nu, w0, wa, a
+# Output: P_lin(k) in (Mpc/h)^3 on a fixed 512-point k grid in h/Mpc.
+#
+# NOTE on `a`: the scale factor is a *sampled input*, not an output axis -- each training
+# row is one cosmology evaluated at one a = 1/(1+z), matching the CosmoPower convention
+# where the emulator is called once per z_eff. a in [0.25, 1] is z in [0, 3], which covers
+# the DESI z_eff range with headroom; widen `a.min` here if you need higher z.
+
+parameters:
+    - name: A_s_1e9          # A_s * 1e9, so O(1) values for the emulator
+      class_name: A_s
+      min: 1.2
+      max: 3.4
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: Omega_m          # TOTAL matter fraction today, including massive nu
+      class_name: Omega_m
+      min: 0.15
+      max: 0.55
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: Omega_b
+      class_name: Omega_b
+      min: 0.03
+      max: 0.07
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      class_name: h
+      min: 0.5
+      max: 0.9
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: n_s
+      class_name: n_s
+      min: 0.87
+      max: 1.07
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu             # sum of neutrino masses [eV], single massive eigenstate
+      class_name: m_ncdm
+      min: 0.0
+      max: 0.5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: w0
+      class_name: w0_fld
+      min: -2.0
+      max: 0.5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: wa
+      class_name: wa_fld
+      min: -3.5
+      max: 2.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: a                # scale factor, a = 1/(1+z)
+      class_name: a
+      min: 0.25
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+# Physical prior cuts, applied before CLASS is called.
+#
+# 1. w0 + wa >= 0 means dark energy does not dilute at early times, which drives the
+#    universe to recollapse or otherwise breaks the background solution. Same guard as
+#    the MGCAMB configs.
+#
+# 2. omega_b = Omega_b * h^2 must stay inside CLASS's BBN table (external/bbn/sBBN.dat
+#    spans omega_b in [0.0073, 0.03289]), which is what sets Y_He. Outside it CLASS
+#    raises "thermodynamics_helium_from_bbn". This bites because Omega_b is sampled as a
+#    *fraction* independently of h, so the box corners reach 0.07 * 0.9^2 = 0.057 --
+#    outside the table and far from anything physical (omega_b ~ 0.0224). The bounds
+#    below sit just inside the table edges, i.e. as permissive as CLASS allows.
+#
+# Retention over the full box: w0+wa cut keeps 77.3%, BBN cut 77.5%, both 59.9%,
+# so 1e6 draws yields ~600k usable samples.
+constraints:
+    - "w0 + wa < 0"
+    - "0.0075 < Omega_b * h**2 < 0.0328"
+
+# Non-sampled CLASS settings applied to every grid point.
+#   Omega_Lambda: 0  -> the CPL fluid *is* the dark energy (CLASS closes the budget with it)
+#   use_ppf: yes     -> PPF perturbations, required because this w0/wa box crosses w = -1
+#                       across most of its volume and the plain fluid treatment is
+#                       singular there
+#   fluid_equation_of_state: CLP -> w(a) = w0_fld + wa_fld * (1 - a)
+class_fixed:
+    output: mPk
+    non linear: none
+    Omega_Lambda: 0
+    fluid_equation_of_state: CLP
+    use_ppf: "yes"
+    N_ncdm: 1
+    deg_ncdm: 3            # one eigenstate carrying the full sum, 3 degenerate species
+    T_ncdm: 0.71611
+    P_k_max_h/Mpc: 1.5     # headroom over the 1.0 h/Mpc grid maximum
+    k_per_decade_for_pk: 10
+
+# CosmoPower-style k grid: 512 log-spaced modes in h/Mpc, 1e-5 -> 1.0.
+# Spans well below 1e-4 and well above 0.6 h/Mpc as required. Emulator output is
+# P_lin in (Mpc/h)^3 on exactly this grid, so a trained CP model is a drop-in
+# (its .modes attribute will be this array).
+k_grid:
+    k_min: 1.0e-5
+    k_max: 1.0
+    n_k: 512
+    spacing: log
+    units: h_Mpc-1

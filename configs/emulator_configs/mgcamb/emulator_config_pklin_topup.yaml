@@ -1,0 +1,148 @@
+# MGCAMB emulator config — P_lin(k, z) TOP-UP run near the w0+wa = 0 boundary.
+#
+# Identical to emulator_config_pklin.yaml in every parameter, prior range, MG/DE setting
+# and k-z grid. The ONLY difference is the extra constraint `w0 + wa > -0.6`, which
+# restricts this run to the shell just inside the physical cut.
+#
+# Why: the 2026-08-04 pklin emulator is 4-8x above its own PCA-512 reconstruction floor
+# everywhere (so the network, not the representation, is the bottleneck), and at z=0 its
+# error tracks the boundary — median 0.42% deep in the interior vs 1.28% at w0+wa -> 0 —
+# while the PCA floor stays flat at ~0.10-0.16% across the same bands. Flat floor +
+# rising network error = a training-density deficit, not a truncation limit.
+#
+# The original run put only 15.4% of its usable samples in this shell (59,650 of 386,154)
+# and 7.7% in w0+wa > -0.3. ~150k more here roughly triples the former and 3.5x's the latter.
+#
+# Sizing: a raw box draw lands in this shell 12.0% of the time and ~5.6% of raw draws end
+# up usable here after CAMB failures, so ~2.7M draws yield ~150k samples. Rejection is
+# applied BEFORE any CAMB call, so the ~94% that miss the shell cost essentially nothing;
+# wall time is set by the ~150k accepted samples at 2.63 s each.
+#
+# MUST be run with a different --lhc_seed than the original (which used the default 42):
+# same seed + same box = the same hypercube, so tightening `constraints` alone would just
+# re-select existing points instead of drawing new ones.
+
+parameters:
+    - name: omega_cdm
+      camb_name: omch2
+      target: cosmology
+      min: 0.050
+      max: 0.255
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: omega_b
+      camb_name: ombh2
+      target: cosmology
+      min: 0.01875
+      max: 0.02625
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: ln10As
+      camb_name: ln10As
+      target: initpower
+      min: 2.5
+      max: 3.5
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: n_s
+      camb_name: ns
+      target: initpower
+      min: 0.8
+      max: 1.2
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: h
+      camb_name: H0
+      target: cosmology
+      min: 0.4
+      max: 1.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: m_nu
+      camb_name: mnu
+      target: cosmology
+      min: 0.0
+      max: 0.8
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: mu0
+      camb_name: mu0
+      target: mg
+      min: -2.0
+      max: 2.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: sigma0
+      camb_name: sigma0
+      target: mg
+      min: -2.0
+      max: 2.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: w0
+      camb_name: w0DE
+      target: mg
+      min: -2.0
+      max: -0.33
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: wa
+      camb_name: waDE
+      target: mg
+      min: -3.0
+      max: 2.0
+      distribution: flat
+      distribution_kwargs: {}
+
+# DES mu-Sigma parametrization (validated route; see MG_PARAMETRIZATION_NOTES.md).
+# The sub-flags are NOT optional: MG_flag alone leaves pure_MG_flag/muSigma_flag at their
+# set_mgparams default of 1, which selects the BZ mu-gamma branch (hardcoded B1=1.333,
+# lambda1_2=1000) and ignores mu0/sigma0 entirely.
+#   muSigma_flag=1, pure_MG_flag=2, musigma_par=1
+#     -> mu(a)  = 1 + mu0    * OmDE(a)/OmDE0     [mgcamb.f90 L851-852]
+#        Sig(a) = 1 + sigma0 * OmDE(a)/OmDE0     [mgcamb.f90 L1287-1289]
+#        with OmDE(a) = grhov_t/(3 adotoa^2), i.e. the *actual* DE of DE_model below.
+# DE_model=2 is CPL: rho_DE ∝ a^(-3(1+w0+wa)) exp(3 wa (a-1)), w(a)=w0+(1-a)wa
+#     [mgcamb.f90 L1928-1936]. It also modifies the background H(z) (equations_MG.f90 L21-27).
+# MGDE_pert=True evolves DE perturbations for w /= -1 (matters for ISW).
+mg_fixed:
+    MG_flag: 5
+    muSigma_flag: 1
+    pure_MG_flag: 2
+    musigma_par: 1
+    DE_model: 2
+    MGDE_pert: true
+
+# Physical prior cut, applied before any CAMB call. w0+wa >= 0 means dark energy
+# dominates at early times; those models recollapse or otherwise fail. Measured over the
+# prior box: ~8% of samples raise CAMBError without this cut, and the guard removes ~17%.
+constraints:
+    - "w0 + wa < 0"
+    - "w0 + wa > -0.6"   # top-up shell (see header)
+
+k_grid:
+    k_min: 1.0e-5
+    k_max: 10.0
+    n_k: 420
+    spacing: log
+    units: Mpc-1   # alternative: h_Mpc-1
+
+# 100 linear points in [0, 5] plus n_z_cmb log-spaced points from 5 out to the
+# recombination redshift z_cmb => 150 points total.
+z_grid:
+    z_min: 0.0
+    z_max: 5.0
+    n_z: 100
+    spacing: linear
+    z_cmb: 1150.0      # padded above z_* for the whole prior box (z_* in [1079.7, 1107.1];
+                       # Planck 2018 best fit is 1089.92) so no sample extrapolates
+    n_z_cmb: 50

@@ -77,6 +77,16 @@ def setup(args):
         help="Total LHC points; should equal n_jobs * num_samps_per_index.",
     )
     parser.add_argument(
+        "--lhc_seed",
+        type=int,
+        default=42,
+        help="Seed for the Latin hypercube. MUST be changed for a top-up run: with the "
+             "same seed and the same prior box the LHC redraws the *same* points, so a "
+             "top-up that only tightens `constraints` would return a subset of the "
+             "existing samples rather than new ones. Default 42 reproduces the original "
+             "runs.",
+    )
+    parser.add_argument(
         "--filename_config_emu",
         type=str,
         required=True,
@@ -107,6 +117,10 @@ def setup(args):
     parser.add_argument("--n_z", type=int, default=None)
     parser.add_argument("--z_spacing", type=str, default=None,
                         choices=["linear", "log"])
+    parser.add_argument("--z_cmb", type=float, default=None,
+                        help="Recombination redshift; end of the high-z extension.")
+    parser.add_argument("--n_z_cmb", type=int, default=None,
+                        help="Number of log-spaced points appended between z_max and z_cmb.")
 
     # pklin-only
     parser.add_argument("--k_min", type=float, default=None)
@@ -122,6 +136,7 @@ def setup(args):
     config_emu = utils.load_config(args.filename_config_emu)
     parameters = config_emu["parameters"]
     mg_fixed = config_emu.get("mg_fixed", {}) or {}
+    constraints = config_emu.get("constraints", []) or []
 
     distributions = [p["distribution"] for p in parameters]
     prior_ranges = []
@@ -156,13 +171,32 @@ def setup(args):
         "prior_ranges": prior_ranges,
         "distributions": distributions,
         "mg_fixed": mg_fixed,
+        "constraints": constraints,
         "z_grid": z_grid,
         "k_grid": k_grid,
     }
 
 
+def _passes_constraints(theta_dict, constraints):
+    """Physical prior cuts applied before any CAMB call.
+
+    Each constraint is an expression over the sampled parameter names, e.g.
+    "w0 + wa < 0" to drop early-DE / recollapsing CPL models. Rejecting these up
+    front is much cheaper than letting CAMB raise on them one sample at a time.
+    """
+    for expr in constraints:
+        if not eval(expr, {"__builtins__": {}}, theta_dict):  # noqa: S307 - in-repo configs
+            return False, expr
+    return True, None
+
+
 def _build_z_grid(args, config_emu):
-    """Build a 1D z-array from CLI flags falling back to config defaults."""
+    """Build a 1D z-array from CLI flags falling back to config defaults.
+
+    If `z_cmb` / `n_z_cmb` are set, `n_z_cmb` log-spaced points are appended above
+    the base grid, running from just past z_max out to the recombination redshift
+    z_cmb, so the emulators cover the whole line of sight back to the CMB.
+    """
     if args.output_mode == "cmb":
         return None
     cfg = config_emu.get("z_grid", {}) or {}
@@ -173,8 +207,22 @@ def _build_z_grid(args, config_emu):
     if spacing == "log":
         if z_min <= 0:
             raise ValueError("Log z_spacing requires z_min > 0.")
-        return np.logspace(np.log10(z_min), np.log10(z_max), n_z)
-    return np.linspace(z_min, z_max, n_z)
+        z = np.logspace(np.log10(z_min), np.log10(z_max), n_z)
+    else:
+        z = np.linspace(z_min, z_max, n_z)
+
+    z_cmb = args.z_cmb if args.z_cmb is not None else cfg.get("z_cmb")
+    n_z_cmb = args.n_z_cmb if args.n_z_cmb is not None else cfg.get("n_z_cmb", 0)
+    if z_cmb is not None and n_z_cmb:
+        if z_max <= 0:
+            raise ValueError("The high-z extension requires z_max > 0.")
+        if z_cmb <= z_max:
+            raise ValueError(f"z_cmb ({z_cmb}) must be above z_max ({z_max}).")
+        # The first logspace point repeats z_max, so drop it: exactly n_z_cmb
+        # points are *added*, the last one landing on z_cmb.
+        z_high = np.logspace(np.log10(z_max), np.log10(z_cmb), n_z_cmb + 1)[1:]
+        z = np.concatenate([z, z_high])
+    return z
 
 
 def _build_k_grid(args, config_emu):
@@ -242,18 +290,26 @@ def _compute_cmb(pars, camb_mod, args):
     return cls.flatten()
 
 
+# H(z), chi(z) and D_A(z) are pure background quantities, so these use
+# get_background rather than get_results: get_results additionally solves the whole
+# perturbation hierarchy, which for these outputs is both wasted work and a liability.
+# Verified identical to get_results to 0 ulp on H/chi/D_A, ~100x faster (21.9 s -> 0.22 s),
+# and it still returns cleanly at MG points where the perturbation solver hits
+# "Dverk error -3" (mu*gamma < 0). That last part matters for emulator_config_hz.yaml,
+# which samples mu0/sigma0 for parameter-vector parity even though H(z) cannot depend
+# on them -- under get_results those samples were failing at ~50%.
 def _compute_hz(pars, camb_mod, z_grid):
-    results = camb_mod.get_results(pars)
+    results = camb_mod.get_background(pars)
     return np.asarray(results.hubble_parameter(z_grid))
 
 
 def _compute_chiz(pars, camb_mod, z_grid):
-    results = camb_mod.get_results(pars)
+    results = camb_mod.get_background(pars)
     return np.asarray(results.comoving_radial_distance(z_grid))  # Mpc
 
 
 def _compute_daz(pars, camb_mod, z_grid):
-    results = camb_mod.get_results(pars)
+    results = camb_mod.get_background(pars)
     return np.asarray(results.angular_diameter_distance(z_grid))  # Mpc, D_A = chi/(1+z)
 
 
@@ -308,11 +364,18 @@ def main(indices, args):
     args_ns = state["args"]
     parameters = state["parameters"]
     mg_fixed = state["mg_fixed"]
+    constraints = state["constraints"]
     z_grid = state["z_grid"]
     k_grid = state["k_grid"]
 
-    np.random.seed(42)
-    lhd = qmc.LatinHypercube(d=len(parameters)).random(n=args_ns.n_gridpoints)
+    # The seed must be passed explicitly: as of scipy 1.7 QMCEngine uses its own
+    # Generator, so np.random.seed() does NOT reach it. Without this every esub job
+    # draws a *different* hypercube and slices it, so the union of the per-job slices
+    # is not the intended Latin hypercube (and the run is not reproducible).
+    np.random.seed(args_ns.lhc_seed)
+    lhd = qmc.LatinHypercube(
+        d=len(parameters), seed=args_ns.lhc_seed
+    ).random(n=args_ns.n_gridpoints)
     sampled_values = emulator.sample_from_hypercube(
         lhd, state["prior_ranges"], distributions=state["distributions"]
     )
@@ -331,6 +394,14 @@ def main(indices, args):
         for j in pbar:
             params = sub_samples[j]
             theta_dict = {p["name"]: params[i] for i, p in enumerate(parameters)}
+            passes, violated = _passes_constraints(theta_dict, constraints)
+            if not passes:
+                LOGGER.debug("Rejected sample %d (job %d): violates %s | params=%s",
+                             j, index, violated, theta_dict)
+                skipped.append(j)
+                pbar.set_postfix({"ok": len(outputs_array),
+                                  "fail": len(bad), "skip": len(skipped)})
+                continue
             try:
                 pars, camb_mod = _build_camb_pars(theta_dict, parameters, mg_fixed)
                 if args_ns.output_mode == "cmb":

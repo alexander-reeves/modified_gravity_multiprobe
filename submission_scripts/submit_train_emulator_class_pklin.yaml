@@ -1,0 +1,31 @@
+# Training for the CLASS P_lin emulator — pure GR + w0-wa (CPL).
+# Same script/machinery as the MGCAMB emulators (scripts/train_emulator.py), which
+# reads f["params"] as a structured array and picks the input names up from its dtype.
+#
+# Training data: /cluster/scratch/areeves/class_pklin_gr_w0wa_td/total_data.h5
+#   f["cls"]    (598885, 512)   P_lin in (Mpc/h)^3
+#   f["params"] structured, 9 fields, in emulator input order:
+#       A_s_1e9, Omega_m, Omega_b, h, n_s, m_nu, w0, wa, a      (a = 1/(1+z))
+#   f["k_grid"] 512 log-spaced modes, 1e-5 -> 1.0 h/Mpc   (this is the CP `modes` array)
+#
+# --log_preprocess: P_lin is strictly positive and spans orders of magnitude in k, so the
+#   network is trained on log P. (It also switches on --require_positive_outputs.)
+#
+# NO --pca_preprocess: the output is only 512-dim, so PCA to 512 components would be a
+#   no-op and PCA to fewer would just throw away resolution. The MGCAMB pklin block used
+#   PCA because its output was 63000-dim (150 z x 420 k); this emulator is a single
+#   a-slice, matching the low-dimensional hz emulator, which is also trained without PCA.
+#
+# ntrain is set above the 598885 available so the loader simply takes everything.
+#
+# NOTE: esub's --main_memory is PER CORE, not per job. 20 cores x 8192 MB = 160 GB total,
+# which is ample (y_train is 598885 x 512 x 8 B = 2.5 GB). An earlier attempt at
+# 40 x 32768 asked for 1.3 TB and Slurm rejected it with
+# "Requested node configuration is not available".
+
+- parameters:
+    - scripts_dir: scripts
+    - executable1: train_emulator.py
+
+- name: train_emu_pklin_gr_w0wa_class
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 1' --n_jobs=1 --main_n_cores_per_job=20 --main_gpu=1 --main_gpu_memory=20000 --main_memory=8192 --mode=jobarray --function=main --main_time=8 --model_name=pklin_gr_w0wa_class --training_data_file=/cluster/scratch/areeves/class_pklin_gr_w0wa_td/total_data.h5 --epochs=1000 --log_preprocess --ntrain=600000 --verbosity=debug --system=slurm

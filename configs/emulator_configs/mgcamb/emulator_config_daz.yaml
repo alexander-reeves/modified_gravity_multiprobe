@@ -39,10 +39,49 @@ parameters:
       distribution: flat
       distribution_kwargs: {}
 
+    - name: w0
+      camb_name: w0DE
+      target: mg
+      min: -2.0
+      max: -0.33
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: wa
+      camb_name: waDE
+      target: mg
+      min: -3.0
+      max: 2.0
+      distribution: flat
+      distribution_kwargs: {}
+
+# mu0/sigma0 are perturbation-only and are left at their default of 0 (=> mu = Sig = 1),
+# but the MG block is still required: DE_model=2 (CPL) is what makes w0/wa modify the
+# background (equations_MG.f90 L21-27), and the mu-Sigma sub-flags are set explicitly so
+# this emulator shares exactly one MG model with the pklin/cmb ones.
+mg_fixed:
+    MG_flag: 5
+    muSigma_flag: 1
+    pure_MG_flag: 2
+    musigma_par: 1
+    DE_model: 2
+    MGDE_pert: true
+
+# Physical prior cut, applied before any CAMB call. w0+wa >= 0 means dark energy
+# dominates at early times; those models recollapse or otherwise fail. Measured over the
+# prior box: ~8% of samples raise CAMBError without this cut, and the guard removes ~17%.
+constraints:
+    - "w0 + wa < 0"
+
 # Default z-grid for the D_A(z) emulator; CLI flags
-# (--z_min/--z_max/--n_z/--z_spacing) override these.
+# (--z_min/--z_max/--n_z/--z_spacing/--z_cmb/--n_z_cmb) override these.
+# 100 linear points in [0, 5] plus n_z_cmb log-spaced points from 5 out to the
+# recombination redshift z_cmb => 150 points total.
 z_grid:
     z_min: 0.0
     z_max: 5.0
     n_z: 100
     spacing: linear
+    z_cmb: 1150.0      # padded above z_* for the whole prior box (z_* in [1079.7, 1107.1];
+                       # Planck 2018 best fit is 1089.92) so no sample extrapolates
+    n_z_cmb: 50

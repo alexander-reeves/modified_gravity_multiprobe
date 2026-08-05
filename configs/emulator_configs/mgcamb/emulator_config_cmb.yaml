@@ -67,23 +67,57 @@ parameters:
     - name: mu0
       camb_name: mu0
       target: mg
-      min: -1.0
-      max: 1.0
+      min: -2.0
+      max: 2.0
       distribution: flat
       distribution_kwargs: {}
 
     - name: sigma0
       camb_name: sigma0
       target: mg
-      min: -1.0
-      max: 1.0
+      min: -2.0
+      max: 2.0
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: w0
+      camb_name: w0DE
+      target: mg
+      min: -2.0
+      max: -0.33
+      distribution: flat
+      distribution_kwargs: {}
+
+    - name: wa
+      camb_name: waDE
+      target: mg
+      min: -3.0
+      max: 2.0
       distribution: flat
       distribution_kwargs: {}
 
 # Non-sampled MG configuration applied to every grid point.
 # DES mu-Sigma parametrization (validated route; see MG_PARAMETRIZATION_NOTES.md).
-# MG_flag=1, pure_MG_flag=2, musigma_par=1 → mu(a)=1+mu0*OmDE(a)/OmDE0, Sig(a)=1+sigma0*...
+# The sub-flags are NOT optional: MG_flag alone leaves pure_MG_flag/muSigma_flag at their
+# set_mgparams default of 1, which selects the BZ mu-gamma branch (hardcoded B1=1.333,
+# lambda1_2=1000) and ignores mu0/sigma0 entirely.
+#   muSigma_flag=1, pure_MG_flag=2, musigma_par=1
+#     -> mu(a)  = 1 + mu0    * OmDE(a)/OmDE0     [mgcamb.f90 L851-852]
+#        Sig(a) = 1 + sigma0 * OmDE(a)/OmDE0     [mgcamb.f90 L1287-1289]
+#        with OmDE(a) = grhov_t/(3 adotoa^2), i.e. the *actual* DE of DE_model below.
+# DE_model=2 is CPL: rho_DE ∝ a^(-3(1+w0+wa)) exp(3 wa (a-1)), w(a)=w0+(1-a)wa
+#     [mgcamb.f90 L1928-1936]. It also modifies the background H(z) (equations_MG.f90 L21-27).
+# MGDE_pert=True evolves DE perturbations for w /= -1 (matters for ISW).
 mg_fixed:
-    MG_flag: 1
+    MG_flag: 5
+    muSigma_flag: 1
     pure_MG_flag: 2
-    musigma_par: 1   # DES time-template; explicit (matches set_mgparams default)
+    musigma_par: 1
+    DE_model: 2
+    MGDE_pert: true
+
+# Physical prior cut, applied before any CAMB call. w0+wa >= 0 means dark energy
+# dominates at early times; those models recollapse or otherwise fail. Measured over the
+# prior box: ~8% of samples raise CAMBError without this cut, and the guard removes ~17%.
+constraints:
+    - "w0 + wa < 0"
