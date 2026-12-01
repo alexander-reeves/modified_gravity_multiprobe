@@ -28,7 +28,6 @@ from typing import Dict
 import jax
 import jax.numpy as jnp
 
-import jax_cosmo.constants as const
 from jax_cosmo import Cosmology, background
 
 _C_KMS = 299_792.458  # speed of light [km/s], matches the mi_project Limber kernels
@@ -96,11 +95,12 @@ def _background(z, D_z, H_z, z_high, D_high, H_high, cosmo_params, free_lowz):
             w0=-1.0,
             wa=0.0,
         )
-        const.H0 = h * 100.0
         z_full = jnp.concatenate([z, z_high])
         a_full = 1.0 / (1.0 + z_full)
         D_full = background.growth_factor(cosmo, a_full)
-        H_full = background.H(cosmo, a_full) / const.c
+        # H(z)/c in 1/Mpc, from the dimensionless E(z). background.H is not used: its units differ
+        # between jax_cosmo versions (km/s/(Mpc/h) upstream, km/s/Mpc in the local checkout).
+        H_full = 100.0 * h * jnp.sqrt(background.Esqr(cosmo, a_full)) / _C_KMS
 
     dz = jnp.diff(z_full, prepend=0.0)
     chi = jnp.cumsum(dz / H_full)
