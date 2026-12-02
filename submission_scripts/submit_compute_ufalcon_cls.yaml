@@ -3,6 +3,9 @@
     - scripts_dir: scripts
     - executable1: compute_map_pseudo_cls.py
 
+- name: compute_nmt_cls_desi_isw_kids_large_scales
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=1000 --num=2000 --main_n_cores_per_job=10 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --scratch=/cluster/scratch/lreymond --extra_piece="large_scales" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --spectra_subset=cmb_lensing_act_cross_desi_with_auto_isw --largebox --config="config_fiducial_large_scales.yaml"
+
 # - name: compute_nmt_cls_fiducial_noisy
 #   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 3000' --n_jobs=3000 --num=2000 --main_n_cores_per_job=5 --mode=jobarray --function='merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --bmodes --scratch=/cluster/scratch/areeves --extra_piece="test2_final_cov" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048
 
@@ -14,7 +17,6 @@
 
 # - name: compute_nmt_cls_fiducial_noisy_1024
 #   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=2000 --num=2000 --main_n_cores_per_job=5 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --bmodes --scratch=/cluster/scratch/areeves --extra_piece="fiducial_noisy_1024_tester" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_1024/pymaster_workspace_apodised_1.0deg" --nside=1024
-
 # - name: compute_nmt_cls_test_ka
 #   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 3000' --n_jobs=1500 --num=3000 --main_n_cores_per_job=10 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --extra_piece="ka_corrected_rotation" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --spectra_subset=cmb_lensing_act_and_cross
 
@@ -24,8 +26,8 @@
 # - name: compute_nmt_cls_desi_isw_xcorr
 #   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=1000 --num=2000 --main_n_cores_per_job=10 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --extra_piece="desi_ka_corrected_binary_fixedcmb_isw" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --spectra_subset=cmb_lensing_act_cross_desi_with_auto_isw --largebox
 
-- name: compute_nmt_cls_desi_isw_kids_xcorr
-  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=1000 --num=2000 --main_n_cores_per_job=10 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --extra_piece="desi_ka_corrected_binary_fixedcmb_kids_isw" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --spectra_subset=cmb_lensing_act_cross_desi_with_auto_isw_kids --largebox
+#- name: compute_nmt_cls_desi_isw_kids_xcorr
+#  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=1000 --num=2000 --main_n_cores_per_job=10 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --extra_piece="desi_ka_corrected_binary_fixedcmb_kids_isw" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --spectra_subset=cmb_lensing_act_cross_desi_with_auto_isw_kids --largebox
 
 # - name: compute_nmt_cls_desi_noise
 #   cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 2000' --n_jobs=200 --num=2000 --main_n_cores_per_job=10 --mode=jobarray --function='main,merge' --main_time=4 --main_memory=4096 --system=slurm --verbosity=debug --masked --noise --apodization_scale=1.0 --scratch=/cluster/scratch/areeves --extra_piece="desi_noise_reals" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg" --nside=2048 --spectra_subset=desi_lrg --largebox --noise_alone

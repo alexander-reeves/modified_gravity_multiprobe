@@ -133,8 +133,9 @@ def setup(args):
     spectra = [sp for sp in setup_dict[args.spectra_subset]]
 
     # Set up the paths needed for the computations
-    data_dir = utils.rel2realpath("../../combined_probes_data")
-    path_output = data_dir + "/UFalcon_cls/"
+    #data_dir = utils.rel2realpath("../../combined_probes_data")$
+    data_dir = '/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data'
+    path_output = '/cluster/work/refregier/lreymond/MG_multiprobe/UFalcon_cls'
     path_boss = data_dir + "/survey_data/data_boss_dr12/"
     path_kids = data_dir + f"/survey_data/data_kids_1000/compressed_catalogs_{nside}"
     path_cmb = data_dir + "/survey_data/data_planck_2018"

@@ -15,3 +15,4 @@ build/
 
 esub_logs/
 saved_models/
+.SwiftCl/

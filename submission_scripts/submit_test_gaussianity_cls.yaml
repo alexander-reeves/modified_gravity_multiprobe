@@ -1,0 +1,7 @@
+- parameters:
+    - scripts_dir: scripts
+    - executable1: test_gaussianity_cls.py
+
+# one job per spectrum: set --tasks='0 > N_spectra' (14 for cmb_lensing_act_cross_desi_with_auto_isw)
+- name: test_gaussianity_cls_desi_isw_large_scales
+  cmd: esub $[scripts_dir]/$[executable1] --tasks='0 > 14' --n_jobs=14 --main_n_cores_per_job=1 --mode=jobarray --function='main,merge' --main_time=1 --main_memory=16384 --merge_time=1 --merge_memory=8192 --system=slurm --verbosity=info --scratch=/cluster/scratch/lreymond --cls_database="/cluster/work/refregier/lreymond/MG_multiprobe/multiprobe_framework/combined_probes_data/UFalcon_cls/cmb_lensing_act_cross_desi_with_auto_isw_noise=True_masking=True_num_reals=2000_apo1.0_nside2048large_scales.hdf5" --spectra_subset=cmb_lensing_act_cross_desi_with_auto_isw --config="/cluster/work/refregier/lreymond/MG_multiprobe/multiprobe_framework/configs/pipeline_configs/config_fiducial_large_scales.yaml" --path_wsp="/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data/masks/apodized_workspaces/nside_2048/pymaster_workspace_apodised_1.0deg"
