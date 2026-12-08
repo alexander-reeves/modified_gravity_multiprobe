@@ -127,7 +127,8 @@ def setup(args):
     nside = args.nside
     noise_alone = args.noise_alone
 
-    path_config = utils.rel2realpath(f"../../configs/pipeline_configs/{args.config}")
+    #path_config = utils.rel2realpath(f"../../configs/pipeline_configs/{args.config}")
+    path_config = '/cluster/work/refregier/lreymond/MG_multiprobe/modified_gravity_multiprobe/configs/pipeline_configs/config_fiducial_large_scales.yaml'
     config_loaded = utils.load_config(path_config)
     setup_dict = config_loaded["analysis_setup"]
     spectra = [sp for sp in setup_dict[args.spectra_subset]]

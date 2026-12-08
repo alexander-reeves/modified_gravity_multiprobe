@@ -17,7 +17,7 @@ from cosmic_toolbox import logger
 
 try:
     import pyccl as ccl
-    from axiclassy import Class as axiClass
+    #from axiclassy import Class as axiClass
 
     ccl.gsl_params.LENSING_KERNEL_SPLINE_INTEGRATION = False
     # increase accuracy parameter for CCL from classy import Class

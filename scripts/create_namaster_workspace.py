@@ -103,7 +103,8 @@ def setup(args):
 def main(indices, args):
     spectra, setup_dict, apodization_scale, args = setup(args)
 
-    data_dir = utils.rel2realpath("../../combined_probes_data")
+    #data_dir = utils.rel2realpath("../../combined_probes_data")
+    data_dir = '/cluster/work/refregier/alexree/multiprobe_framework/combined_probes_data'
     path_masks = data_dir + "/masks"
 
     LOGGER.info("setting up the beams")
@@ -164,11 +165,16 @@ def main(indices, args):
 
     masks = {key: np.load(path) for key, path in mask_paths.items()}
 
+    #pymaster_workspace_output_path = (
+    #    path_masks
+    #    + f"/apodized_workspaces/nside_{args.nside}/pymaster_workspace_apodised_{apodization_scale}deg{args.extra_name}"
+    #)
+
     pymaster_workspace_output_path = (
-        path_masks
+        "/cluster/work/refregier/lreymond/MG_multiprobe/modified_gravity_multiprobe"
         + f"/apodized_workspaces/nside_{args.nside}/pymaster_workspace_apodised_{apodization_scale}deg{args.extra_name}"
     )
-
+    
     if not os.path.exists(pymaster_workspace_output_path):
         os.makedirs(pymaster_workspace_output_path)
 

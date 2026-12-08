@@ -23,7 +23,7 @@ def create_nmt_fields(
     mask_2,
     beam,
     w_beam_I=None,
-    lmax=-1,
+    lmax=None,
     maps=[None, None],
 ):
     """
@@ -37,7 +37,8 @@ def create_nmt_fields(
     :param mask_2: the mask for the second spectrum index
     :param beam: the beam for the spectra (usually just the pixel window function)
     :param w_beam_I: the beam for the Tempature field if specified
-    :param lmax: maximum multipole for the NMT field object
+    :param lmax: maximum multipole for the NMT field object. None (or any
+        value <= 0) uses the NaMaster default, 3*nside-1.
 
     :return: f1, f2: the NaMaster fields for the given pair of spectra
     """
@@ -47,7 +48,11 @@ def create_nmt_fields(
 
     LOGGER.info(f"Beam for the fields: {beam}")
 
-    if lmax > 0:
+    # NaMaster >= 2 expects lmax=None for its default; -1 would be used literally
+    if lmax is not None and lmax <= 0:
+        lmax = None
+
+    if lmax is not None:
         beam[0] = beam[0][: lmax + 1]
         beam[2] = beam[2][: lmax + 1]
 
@@ -73,7 +78,7 @@ def create_nmt_fields(
                 beam_1 = beam[0] * w_beam_I[:pixel_beam_shape]
 
             # ensure the beam is the correct siz
-            if lmax > 0:
+            if lmax is not None:
                 beam_1 = beam_1[: lmax + 1]
             f1 = nmt.NmtField(mask_1, maps=maps[0], spin=0, beam=beam_1, lmax=lmax)
         else:
@@ -91,7 +96,7 @@ def create_nmt_fields(
             else:
                 beam_2 = beam[0] * w_beam_I[:pixel_beam_shape]
 
-            if lmax > 0:
+            if lmax is not None:
                 beam_2 = beam_2[: lmax + 1]
             f2 = nmt.NmtField(mask_2, maps=maps[1], spin=0, beam=beam_2, lmax=lmax)
         else:
@@ -113,7 +118,7 @@ def create_nmt_fields(
             # pad the beam with zeros to the correct shape
             w_beam_I = np.pad(w_beam_I, (0, len(beam[0]) - w_beam_shape), "constant")
             beam_1 = beam[0] * w_beam_I if w_beam_I is not None else beam[0]
-            if lmax > 0:
+            if lmax is not None:
                 beam_1 = beam_1[: lmax + 1]
             f1 = nmt.NmtField(mask_1, maps=maps[0], spin=0, beam=beam_1, lmax=lmax)
         else:
